@@ -98,7 +98,8 @@ Ekip üçüncü sınıf öğrencilerinden oluşuyor. Issue, PR ve açıklamalar 
 - Commit atmadan önce `git config user.name` ve `git config user.email` değerlerine bak. Ekip üyesinin bilgileri değilse commit atma, önce düzelt. Kimin adına çalıştığını bilmiyorsan sor.
 - Commit mesajına, PR başlığına, PR açıklamasına ve merge mesajına araç imzası ekleme. `Generated with Claude Code`, `Co-Authored-By: Claude`, `Claude-Session`, Codex veya başka bir ajanın adı, oturum bağlantısı ve robot simgesi yasaktır.
 - Yapay zekâ kullanımı yalnızca PR açıklamasındaki **Yapay zekâ** satırında yazılır.
-- Claude Code bulut oturumları PR, issue ve yorumlara kendi imzasını ekler ve bu ayarlardan kapanmaz. `.github/workflows/imza-temizle.yml` bunu otomatik siler, dosyayı kaldırma.
+- Herkes kendi bilgisayarında çalışır. Commit, push, PR, issue, yorum ve merge, üyenin kendi GitHub hesabıyla giriş yapılmış `git` ve `gh` ile kendi bilgisayarından yapılır. İlk kurulumda `gh auth login` çalıştırılır, `gh auth status` doğru hesabı göstermelidir.
+- Bulut oturumundan (claude.ai/code, Codex web) push yapılmaz, PR, issue veya yorum açılmaz. Claude Code bulut oturumu metnin sonuna kendi imzasını ekler ve bu ayarlardan kapanmaz. Bulutta çalışıyorsan işlemi yapma, kullanıcıya kendi bilgisayarından yapmasını söyle.
 
 ## PR açıklaması
 
