@@ -108,6 +108,12 @@ Ders için yapay zekâ kullanımını belgeliyoruz. Her PR şu başlıkları iç
 3. **Yapay zekâ:** araç, model, verilen görev, insanın değiştirdiği veya reddettiği kısım.
 4. **SRS:** ilgili gereksinim kodları.
 
+## Ekranlar
+
+- Çalışan ve yönetici ekranlarının tamamı `client/` altındaki tek Expo projesindedir. Web sitesi ve telefon uygulaması aynı koddan çıkar, web için ayrı proje açılmaz.
+- Her ekran hem tarayıcıda hem telefonda çalışır ve ikisinde de denenir. Geniş ekranda alan kullanılır, 360 piksel genişlikte yatay kaydırma olmaz.
+- Yalnızca telefonda çalışan bir paket gerekiyorsa web karşılığı da yazılır. Örneğin `expo-secure-store` web'de çalışmaz.
+
 ## Windows ve macOS
 
 Geliştirme Windows'ta, sunum büyük ihtimalle macOS'ta yapılır. Her şey ikisinde de çalışmalı.
