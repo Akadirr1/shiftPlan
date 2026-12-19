@@ -10,6 +10,7 @@ Kocaeli Üniversitesi Yazılım Mühendisliği, Yazılım Tasarım Örüntüleri
 | --- | --- |
 | Yazılım gereksinimleri (SRS) | [ShiftPlan SRS](https://claude.ai/artifact/T2DvwJaCYhrAjW8cRfuCqJ) |
 | Yol haritası, mimari ve iş bölümü | [ShiftPlan yol haritası](https://claude.ai/artifact/1tjqaaemngUoLc7mYyMHzA) |
+| Teknolojileri neden seçtik | [docs/teknoloji-kararlari.md](docs/teknoloji-kararlari.md) |
 | API sözleşmesi | [docs/api.md](docs/api.md) |
 | Ajan ve katkı kuralları | [AGENTS.md](AGENTS.md) |
 

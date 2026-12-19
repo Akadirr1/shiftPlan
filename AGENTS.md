@@ -6,6 +6,7 @@ Bu dosya Claude Code, Codex ve diğer ajanlar için tek kaynaktır. `CLAUDE.md` 
 
 ## Önce oku
 
+- `docs/teknoloji-kararlari.md`: teknolojiler neden seçildi. Seçimi değiştirme önerisi getirmeden önce oku.
 - `docs/api.md`: uçlar, istek ve cevap gövdeleri. Frontend ve backend bu sözleşmeye göre yazılır.
 - SRS: https://claude.ai/artifact/T2DvwJaCYhrAjW8cRfuCqJ
 - Yol haritası ve iş bölümü: https://claude.ai/artifact/1tjqaaemngUoLc7mYyMHzA
@@ -75,27 +76,45 @@ docs/                    API sözleşmesi ve ders belgeleri
 ## Çalışma şekli
 
 - Her iş bir issue, her issue bir dal, her dal bir PR. `main` dalına doğrudan yazma.
-- Dal adı: `feature/<issue no>-<kısa ad>`. Commit: `FR-08: çakışma kuralı eklendi`.
+- Dal adı: `feature/<issue no>-<kısa ad>`. Commit mesajı ne yapıldığını söyler: `Çakışan vardiyaya atama engellendi`.
+- Başka bir üyenin incelemesi zorunlu değildir. İşin sahibi dener, testler geçer, PR'ını kendisi birleştirir.
 - Yalnızca issue'daki dosya alanında çalış. Başkasının alanında değişiklik gerekiyorsa PR'a yaz, kendin değiştirme.
 - Ortak dosyalar: `docs/api.md`, `Interfaces/`, `Models/`, `Data/`, `client/package.json`. Bunlardaki değişiklik ayrı ve küçük bir PR olur, önce o birleşir.
 - İhtiyacın olan parça henüz yazılmadıysa bekleme. Arayüzüne göre yaz, testte sahte uygulama kullan. İstemcide `docs/api.md` içindeki örnek cevabı kullan.
 - Yeni davranış testiyle birlikte gelir. PR açmadan önce testleri çalıştır, sonucu PR'a yaz.
 - Testler gerçek SQLite ile çalışır, EF Core InMemory kullanılmaz.
 
+## Anlaşılır yazma
+
+Ekip üçüncü sınıf öğrencilerinden oluşuyor. Issue, PR ve açıklamalar kodu yazmamış bir üyenin tek okumada anlayacağı dilde olur.
+
+- "T04 geçti" veya "FR-17 tamam" tek başına yeterli değildir. Ne yapınca ne görüldüğü yazılır: "İzni onaylayınca kişi vardiyadan düştü, yeri boş göründü."
+- Her işin sonunda ekip üyesinin elle deneyebileceği adımlar verilir.
+- Gereksinim ve test kodları yalnızca en sonda, SRS ile bağ kurmak için yazılır.
+
 ## Commit, PR ve merge kimliği
 
 - Bütün commit, PR ve merge işlemleri işin sahibi olan ekip üyesinin adıyla ve GitHub hesabıyla yapılır. Yazar (author) ve işleyen (committer) aynı kişidir.
 - Commit atmadan önce `git config user.name` ve `git config user.email` değerlerine bak. Ekip üyesinin bilgileri değilse commit atma, önce düzelt. Kimin adına çalıştığını bilmiyorsan sor.
 - Commit mesajına, PR başlığına, PR açıklamasına ve merge mesajına araç imzası ekleme. `Generated with Claude Code`, `Co-Authored-By: Claude`, `Claude-Session`, Codex veya başka bir ajanın adı, oturum bağlantısı ve robot simgesi yasaktır.
-- Yapay zekâ kullanımı yalnızca PR açıklamasındaki **Yapay zekâ** başlığında, ekip üyesinin ağzından yazılır.
+- Yapay zekâ kullanımı yalnızca PR açıklamasındaki **Yapay zekâ** satırında yazılır.
+- Herkes kendi bilgisayarında çalışır. Commit, push, PR, issue, yorum ve merge, üyenin kendi GitHub hesabıyla giriş yapılmış `git` ve `gh` ile kendi bilgisayarından yapılır. İlk kurulumda `gh auth login` çalıştırılır, `gh auth status` doğru hesabı göstermelidir.
+- Bulut oturumundan (claude.ai/code, Codex web) push yapılmaz, PR, issue veya yorum açılmaz. Claude Code bulut oturumu metnin sonuna kendi imzasını ekler ve bu ayarlardan kapanmaz. Bulutta çalışıyorsan işlemi yapma, kullanıcıya kendi bilgisayarından yapmasını söyle.
 
 ## PR açıklaması
 
 Ders için yapay zekâ kullanımını belgeliyoruz. Her PR şu başlıkları içerir:
 
-1. **Ne yapıldı:** FR kodu ve kısa özet.
-2. **Nasıl denendi:** çalıştırılan testler ve sonucu.
-3. **Yapay zekâ:** araç, model, verilen görev, insanın değiştirdiği veya reddettiği kısım.
+1. **Ne yapıldı:** herkesin anlayacağı kısa özet.
+2. **Nasıl denersin:** elle denenecek adımlar ve otomatik testlerin sonucu.
+3. **Yapay zekâ:** kullanılan model ve yaptığı iş, tek satır. Örnek: `Claude Opus 5.5: giriş kodunu ve testlerini yazdı`. Prompt ve ekran görüntüsü eklenmez.
+4. **SRS:** ilgili gereksinim kodları.
+
+## Ekranlar
+
+- Çalışan ve yönetici ekranlarının tamamı `client/` altındaki tek Expo projesindedir. Web sitesi ve telefon uygulaması aynı koddan çıkar, web için ayrı proje açılmaz.
+- Her ekran hem tarayıcıda hem telefonda çalışır ve ikisinde de denenir. Geniş ekranda alan kullanılır, 360 piksel genişlikte yatay kaydırma olmaz.
+- Yalnızca telefonda çalışan bir paket gerekiyorsa web karşılığı da yazılır. Örneğin `expo-secure-store` web'de çalışmaz.
 
 ## Windows ve macOS
 
