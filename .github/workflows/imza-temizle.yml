@@ -1,0 +1,41 @@
+name: Araç imzasını temizle
+
+# Claude Code bulut oturumları PR, issue ve yorumların sonuna imza ekliyor.
+# Bu ekleme .claude/settings.json ile kapanmıyor, o yüzden burada siliniyor.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  temizle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const imza = /(\r?\n)*(-{3,}[ \t]*(\r?\n)+)?[ \t]*_?(🤖[ \t]*)?Generated (by|with) \[Claude Code\]\([^)]*\)_?\s*$/u;
+            const p = context.payload;
+
+            if (p.comment) {
+              const { data } = await github.rest.issues.getComment({ owner, repo, comment_id: p.comment.id });
+              if (imza.test(data.body ?? '')) {
+                await github.rest.issues.updateComment({ owner, repo, comment_id: data.id, body: data.body.replace(imza, '') });
+              }
+              return;
+            }
+
+            const issue_number = (p.pull_request ?? p.issue).number;
+            const { data } = await github.rest.issues.get({ owner, repo, issue_number });
+            if (imza.test(data.body ?? '')) {
+              await github.rest.issues.update({ owner, repo, issue_number, body: data.body.replace(imza, '') });
+            }

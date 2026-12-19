@@ -97,7 +97,8 @@ Ekip üçüncü sınıf öğrencilerinden oluşuyor. Issue, PR ve açıklamalar 
 - Bütün commit, PR ve merge işlemleri işin sahibi olan ekip üyesinin adıyla ve GitHub hesabıyla yapılır. Yazar (author) ve işleyen (committer) aynı kişidir.
 - Commit atmadan önce `git config user.name` ve `git config user.email` değerlerine bak. Ekip üyesinin bilgileri değilse commit atma, önce düzelt. Kimin adına çalıştığını bilmiyorsan sor.
 - Commit mesajına, PR başlığına, PR açıklamasına ve merge mesajına araç imzası ekleme. `Generated with Claude Code`, `Co-Authored-By: Claude`, `Claude-Session`, Codex veya başka bir ajanın adı, oturum bağlantısı ve robot simgesi yasaktır.
-- Yapay zekâ kullanımı yalnızca PR açıklamasındaki **Yapay zekâ** başlığında, ekip üyesinin ağzından yazılır.
+- Yapay zekâ kullanımı yalnızca PR açıklamasındaki **Yapay zekâ** satırında yazılır.
+- Claude Code bulut oturumları PR, issue ve yorumlara kendi imzasını ekler ve bu ayarlardan kapanmaz. `.github/workflows/imza-temizle.yml` bunu otomatik siler, dosyayı kaldırma.
 
 ## PR açıklaması
 
@@ -105,7 +106,7 @@ Ders için yapay zekâ kullanımını belgeliyoruz. Her PR şu başlıkları iç
 
 1. **Ne yapıldı:** herkesin anlayacağı kısa özet.
 2. **Nasıl denersin:** elle denenecek adımlar ve otomatik testlerin sonucu.
-3. **Yapay zekâ:** araç, model, verilen görev, insanın değiştirdiği veya reddettiği kısım.
+3. **Yapay zekâ:** kullanılan model ve yaptığı iş, tek satır. Örnek: `Claude Opus 5.5: giriş kodunu ve testlerini yazdı`. Prompt ve ekran görüntüsü eklenmez.
 4. **SRS:** ilgili gereksinim kodları.
 
 ## Ekranlar
