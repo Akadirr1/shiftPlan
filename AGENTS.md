@@ -1,0 +1,113 @@
+# ShiftPlan ajan kuralları
+
+ShiftPlan, bir tesisin güvenlik ekibi için haftalık vardiya planı hazırlayan ve personel açıklarını yöneten uygulamadır. Yazılım Tasarım Örüntüleri dersinin projesidir. Ekip: Abdülkadir, Cenk, Baki.
+
+Bu dosya Claude Code, Codex ve diğer ajanlar için tek kaynaktır. `CLAUDE.md` yalnızca buraya yönlendirir.
+
+## Önce oku
+
+- `docs/api.md`: uçlar, istek ve cevap gövdeleri. Frontend ve backend bu sözleşmeye göre yazılır.
+- SRS: https://claude.ai/artifact/T2DvwJaCYhrAjW8cRfuCqJ
+- Yol haritası ve iş bölümü: https://claude.ai/artifact/1tjqaaemngUoLc7mYyMHzA
+
+SRS veya yol haritasını açamıyorsan gereksinimi tahmin etme. Issue'daki kabul ölçütünü kullan, orada da yoksa sor.
+
+## Teknoloji
+
+| Alan | Seçim |
+| --- | --- |
+| İstemci | Expo SDK 58, Expo Router, TypeScript, NativeWind, TanStack Query |
+| Sunucu | .NET 10, ASP.NET Core Web API (controller'lı) |
+| Veritabanı | SQLite, EF Core |
+| Giriş | JWT: `Microsoft.AspNetCore.Authentication.JwtBearer` ve `System.IdentityModel.Tokens.Jwt` |
+| Parola | Argon2id: `Isopoh.Cryptography.Argon2` |
+| Test | xUnit |
+
+Firebase, Supabase, push bildirimi ve ASP.NET Core Identity kullanılmaz. Yeni paket eklemeden önce PR açıklamasında nedenini yaz.
+
+## Klasörler
+
+```
+client/                  Expo uygulaması (web, Android, iOS)
+  app/                   Ekranlar: (auth), (employee), (manager)
+  src/api/               API istemcisi, tipler, örnek veri
+  src/components/        Ortak arayüz parçaları
+server/
+  ShiftPlan.Api/
+    Controllers/         HTTP ve yetki. İş kuralı içermez
+    Services/            İş akışı, RequestDecisionFacade
+    Rules/               Strategy: atama kuralları
+    Events/              Observer: plan olayları ve bildirim
+    Repositories/        Veritabanı erişimi
+    Interfaces/          Service ve Repository arayüzleri
+    Dtos/                İstek ve cevap modelleri
+    Models/              Veritabanı kayıtları
+    Data/                DataContext, migration, örnek veri
+  ShiftPlan.Tests/       Birim ve entegrasyon testleri
+docs/                    API sözleşmesi ve ders belgeleri
+```
+
+Çağrı yönü: Controller → Service → Repository → DataContext. Controller, Repository'yi veya DataContext'i doğrudan çağırmaz. Katmanlar birbirini `Interfaces/` üzerinden tanır.
+
+## Tasarım desenleri
+
+Üç desen var. Bunların dışında desen ekleme, eklemek gerekiyorsa önce ekibe sor.
+
+- **Strategy:** Her atama kuralı `IAssignmentRule` uygulayan ayrı sınıftır. `AssignmentValidator` kuralları çalıştırır ve bütün engelleri toplar. Yeni kural yeni sınıftır, var olan kural değişmez.
+- **Facade:** İzin ve takas kararı `RequestDecisionFacade` üzerinden yürür: `Preview`, `Approve`, `Reject`.
+- **Observer:** `ScheduleEvents` olayı duyurur, `IScheduleObserver` uygulayanlar tepki verir. Duyuru kayıt tamamlandıktan sonra yapılır. Bir gözlemcinin hatası kaydı geri almaz ve diğer gözlemcileri durdurmaz.
+
+## Değişmeyecek kurallar
+
+- Sunucu her yazma isteğinde kimliği, rolü ve iş kurallarını yeniden denetler. İstemcideki kontrol yeterli sayılmaz.
+- Çalışan yalnızca kendi kaydına erişir. Kullanıcı kimliği token'dan alınır, istek gövdesinden alınmaz.
+- Karar, plan değişikliği ve yeni sürüm tek `SaveChangesAsync` çağrısıyla kaydedilir. Repository kendi başına kaydetmez.
+- Talepte `Version` alanı eşzamanlılık kontrolüdür. Eski sürümle gelen karar 409 döner.
+- Vardiya saatleri saat dilimi taşımayan yerel `DateTime` olarak tutulur. `DateTimeOffset` kullanılmaz.
+- Vardiya aralığında başlangıç dahil, bitiş hariçtir.
+- Hafta pazartesi 00.00'da başlar. Hafta sınırını geçen vardiyanın saatleri iki haftaya bölünür.
+- Parola düz metin olarak kaydedilmez, loglanmaz ve cevapta dönmez. Argon2id en az 19 MiB bellek, 2 tur, 1 paralellik ile çalışır. Kütüphanenin varsayılanı bunun üstündedir, düşürme.
+- JWT anahtarı ortam değişkeninden gelir. Anahtar yoksa uygulama başlamaz, kodda yedek anahtar bulunmaz.
+- Cevapta veritabanı kaydı değil DTO dönülür.
+- İzin talebinde sağlık bilgisi veya gerekçe istenmez.
+- `.env`, `*.db` ve anahtarlar repoya girmez.
+
+## Çalışma şekli
+
+- Her iş bir issue, her issue bir dal, her dal bir PR. `main` dalına doğrudan yazma.
+- Dal adı: `feature/<issue no>-<kısa ad>`. Commit: `FR-08: çakışma kuralı eklendi`.
+- Yalnızca issue'daki dosya alanında çalış. Başkasının alanında değişiklik gerekiyorsa PR'a yaz, kendin değiştirme.
+- Ortak dosyalar: `docs/api.md`, `Interfaces/`, `Models/`, `Data/`, `client/package.json`. Bunlardaki değişiklik ayrı ve küçük bir PR olur, önce o birleşir.
+- İhtiyacın olan parça henüz yazılmadıysa bekleme. Arayüzüne göre yaz, testte sahte uygulama kullan. İstemcide `docs/api.md` içindeki örnek cevabı kullan.
+- Yeni davranış testiyle birlikte gelir. PR açmadan önce testleri çalıştır, sonucu PR'a yaz.
+- Testler gerçek SQLite ile çalışır, EF Core InMemory kullanılmaz.
+
+## Commit, PR ve merge kimliği
+
+- Bütün commit, PR ve merge işlemleri işin sahibi olan ekip üyesinin adıyla ve GitHub hesabıyla yapılır. Yazar (author) ve işleyen (committer) aynı kişidir.
+- Commit atmadan önce `git config user.name` ve `git config user.email` değerlerine bak. Ekip üyesinin bilgileri değilse commit atma, önce düzelt. Kimin adına çalıştığını bilmiyorsan sor.
+- Commit mesajına, PR başlığına, PR açıklamasına ve merge mesajına araç imzası ekleme. `Generated with Claude Code`, `Co-Authored-By: Claude`, `Claude-Session`, Codex veya başka bir ajanın adı, oturum bağlantısı ve robot simgesi yasaktır.
+- Yapay zekâ kullanımı yalnızca PR açıklamasındaki **Yapay zekâ** başlığında, ekip üyesinin ağzından yazılır.
+
+## PR açıklaması
+
+Ders için yapay zekâ kullanımını belgeliyoruz. Her PR şu başlıkları içerir:
+
+1. **Ne yapıldı:** FR kodu ve kısa özet.
+2. **Nasıl denendi:** çalıştırılan testler ve sonucu.
+3. **Yapay zekâ:** araç, model, verilen görev, insanın değiştirdiği veya reddettiği kısım.
+
+## Windows ve macOS
+
+Geliştirme Windows'ta, sunum büyük ihtimalle macOS'ta yapılır. Her şey ikisinde de çalışmalı.
+
+- Dosya yolları `Path.Combine` ile kurulur, `C:\` gibi sabit yol yazılmaz.
+- Komutlar iki sistemde de aynı olan `dotnet`, `npm` ve `npx expo` ile verilir. Yalnızca PowerShell veya yalnızca bash'te çalışan betik eklenmez.
+- Dosya adlarında büyük/küçük harf import ile birebir aynı olur.
+- Sunucu 5080 portunda çalışır. macOS'ta 5000 portunu AirPlay kullanabilir.
+
+## Üslup
+
+- Kod ve dosya adları İngilizce, arayüz metinleri ve belgeler Türkçe.
+- Gereksiz soyutlama, kullanılmayan kod ve açıklaması kendinden belli yorum ekleme.
+- Arayüzde lacivert/mavi ve krem/bej yapay zekâ paletleri kullanılmaz. Uyarılarda renkle birlikte metin de bulunur.
