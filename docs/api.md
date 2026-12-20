@@ -41,6 +41,7 @@ Frontend ve backend bu dosyaya göre aynı anda yazılır. Değişiklik gerekiyo
 | 403 | Rol veya kayıt sahipliği uygun değil | `FORBIDDEN` |
 | 404 | Kayıt yok | `NOT_FOUND` |
 | 409 | Kural engeli veya güncel olmayan kayıt | Aşağıda, ilgili uçta |
+| 500 | Beklenmeyen hata | `INTERNAL` |
 
 Engel nedenleri (`reasons[].code`): `OVERLAP`, `NOT_AVAILABLE`, `NO_AVAILABILITY_RECORD`, `MISSING_SKILL`, `ON_LEAVE`, `WEEKLY_LIMIT`.
 

@@ -31,7 +31,25 @@ Windows ve macOS'ta çalışır.
 
 ## Kurulum
 
-Kod iskeleti ilk PR'larla eklenecek. Çalıştırma komutları o PR'larda bu bölüme yazılacak.
+### Sunucu
+
+1. `server/.env.example` dosyasını aynı klasöre `.env` adıyla kopyala ve içindeki değerleri doldur. `.env` repoya girmez.
+2. Sunucuyu başlat:
+
+   ```
+   cd server
+   dotnet watch --project ShiftPlan.Api
+   ```
+
+   `dotnet watch`, Node'daki nodemon gibi çalışır: kod kaydedilince değişikliği çalışan sunucuya uygular, uygulayamazsa sunucuyu yeniden başlatır. Elle yeniden başlatmak için `Ctrl+R`. İzlemeden tek seferlik çalıştırmak için `dotnet run --project ShiftPlan.Api`.
+
+3. Tarayıcıda http://localhost:5080/scalar adresini aç. Bütün uçlar bu sayfada listelenir ve oradan denenebilir.
+
+Sunucu ilk açılışta `server/ShiftPlan.Api/shiftplan.db` veritabanını oluşturur ve örnek veriyi yükler: yönetici `Y001`, çalışanlar `G001`–`G008`, A ve B görevleri. Veritabanını sıfırlamak için sunucuyu kapatıp bu dosyayı sil.
+
+Migration eklemek için önce `server` klasöründe bir kez `dotnet tool restore` çalıştır, sonra `dotnet ef migrations add <Ad> --project ShiftPlan.Api --output-dir Data/Migrations` yaz.
+
+Testleri çalıştırmak için `server` klasöründe `dotnet test` yaz.
 
 ## Ekip
 
