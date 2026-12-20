@@ -34,6 +34,7 @@ Windows ve macOS'ta çalışır.
 ### Sunucu
 
 1. `server/.env.example` dosyasını aynı klasöre `.env` adıyla kopyala ve içindeki değerleri doldur. `.env` repoya girmez.
+   `.env` içinde `JWT_KEY` en az 32 karakterlik rastgele bir metin olmalı. Anahtar yoksa veya kısaysa sunucu başlamaz. Üretmek için `openssl rand -base64 48` kullanılabilir.
 2. Sunucuyu başlat:
 
    ```
@@ -46,6 +47,10 @@ Windows ve macOS'ta çalışır.
 3. Tarayıcıda http://localhost:5080/scalar adresini aç. Bütün uçlar bu sayfada listelenir ve oradan denenebilir.
 
 Sunucu ilk açılışta `server/ShiftPlan.Api/shiftplan.db` veritabanını oluşturur ve örnek veriyi yükler: yönetici `Y001`, çalışanlar `G001`–`G008`, A ve B görevleri. Veritabanını sıfırlamak için sunucuyu kapatıp bu dosyayı sil.
+
+Örnek hesapların hepsinin parolası `Parola123!`. Daha önce oluşmuş `shiftplan.db` dosyasında parolalar boştur; sunucuyu kapatıp dosyayı sil, açılınca yeniden oluşur.
+
+Uçları denemek için sunucu açıkken `http://localhost:5080/scalar` adresine git. `POST /api/auth/login` ile token al, sağ üstteki Authentication alanına token'ı yapıştır, sonra diğer uçları çağır.
 
 Migration eklemek için önce `server` klasöründe bir kez `dotnet tool restore` çalıştır, sonra `dotnet ef migrations add <Ad> --project ShiftPlan.Api --output-dir Data/Migrations` yaz.
 

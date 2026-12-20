@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -107,17 +108,17 @@ public sealed class ErrorHandlingTests : IClassFixture<ErrorHandlingWebApplicati
     }
 
     [Fact]
-    public async Task UnknownRoute_Returns404NotFoundErrorBody()
+    public async Task UnknownRouteWithoutToken_Returns401UnauthorizedErrorBody()
     {
         var response = await client.GetAsync("/api/does-not-exist");
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
 
         using var document = await ReadJsonDocumentAsync(response);
         var root = document.RootElement;
 
-        Assert.Equal("NOT_FOUND", root.GetProperty("code").GetString());
-        Assert.Equal("Kayıt bulunamadı.", root.GetProperty("message").GetString());
+        Assert.Equal("UNAUTHORIZED", root.GetProperty("code").GetString());
+        Assert.Equal("Giriş yapılmamış veya oturumun süresi dolmuş.", root.GetProperty("message").GetString());
         AssertEmptyFieldsAndReasons(root);
     }
 
@@ -190,6 +191,7 @@ public sealed class ErrorHandlingWebApplicationFactory : WebApplicationFactory<P
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("JWT_KEY", "shiftplan-error-tests-only-key-0123456789abcdefghijklmnopqrstuvwxy");
         builder.UseSetting("ConnectionStrings:Default", "Data Source=:memory:");
         builder.ConfigureServices(services =>
         {
@@ -200,6 +202,7 @@ public sealed class ErrorHandlingWebApplicationFactory : WebApplicationFactory<P
 }
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/test-errors")]
 public sealed class ErrorHandlingTestController : ControllerBase
 {

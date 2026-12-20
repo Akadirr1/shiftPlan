@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ShiftPlan.Api.Data;
 using ShiftPlan.Api.Models;
+using ShiftPlan.Api.Services;
 
 namespace ShiftPlan.Tests;
 
@@ -12,7 +13,7 @@ public class DbSeederTests
         using var database = new SqliteTestDatabase();
         using (var context = database.CreateContext())
         {
-            DbSeeder.Seed(context);
+            DbSeeder.Seed(context, new PasswordHasher());
         }
 
         using var verificationContext = database.CreateContext();
@@ -21,7 +22,15 @@ public class DbSeederTests
         Assert.Equal("Y001", manager.Code);
         Assert.Equal(8, users.Count(user => user.Role == UserRole.Employee));
         Assert.Equal(9, users.Count);
-        Assert.All(users, user => Assert.Null(user.PasswordHash));
+        var hasher = new PasswordHasher();
+        Assert.All(users, user =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(user.PasswordHash));
+            Assert.NotEqual("Parola123!", user.PasswordHash);
+            Assert.StartsWith("$argon2id$v=19$m=65536,t=3,p=1$", user.PasswordHash);
+            Assert.True(hasher.Verify("Parola123!", user.PasswordHash!));
+        });
+        Assert.Equal(users.Count, users.Select(user => user.PasswordHash).Distinct().Count());
 
         Assert.Equal(["A", "B"], verificationContext.Duties
             .OrderBy(duty => duty.Code)
@@ -50,7 +59,7 @@ public class DbSeederTests
 
         using (var context = database.CreateContext())
         {
-            DbSeeder.Seed(context);
+            DbSeeder.Seed(context, new PasswordHasher());
             userIds = context.Users.OrderBy(user => user.Id).Select(user => user.Id).ToArray();
             dutyIds = context.Duties.OrderBy(duty => duty.Id).Select(duty => duty.Id).ToArray();
             planningRuleIds = context.PlanningRules.OrderBy(rule => rule.Id).Select(rule => rule.Id).ToArray();
@@ -60,7 +69,7 @@ public class DbSeederTests
 
         using (var context = database.CreateContext())
         {
-            DbSeeder.Seed(context);
+            DbSeeder.Seed(context, new PasswordHasher());
         }
 
         using var verificationContext = database.CreateContext();
