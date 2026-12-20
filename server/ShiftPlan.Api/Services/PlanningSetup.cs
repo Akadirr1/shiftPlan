@@ -1,3 +1,4 @@
+using ShiftPlan.Api.Events;
 using ShiftPlan.Api.Interfaces;
 using ShiftPlan.Api.Repositories;
 using ShiftPlan.Api.Rules;
@@ -13,7 +14,14 @@ public static class PlanningSetup
         services.AddScoped<IPlanningRuleRepository, PlanningRuleRepository>();
         services.AddScoped<IDutyService, DutyService>();
         services.AddScoped<IPlanningRuleService, PlanningRuleService>();
-        // Müsaitlik okuyucusu hazır olmadığı için AssignmentValidator henüz kaydedilmez.
+        services.AddScoped<IScheduleRepository, ScheduleRepository>();
+        services.AddScoped<IScheduleService, ScheduleService>();
+        services.AddScoped<IScheduleRevisionService, ScheduleRevisionService>();
+        services.AddSingleton<ICoverageCalculator, CoverageCalculator>();
+        services.AddScoped<IScheduleEvents, ScheduleEvents>();
+        // Geçici müsaitlik okuyucusu #7 tamamlanınca değiştirilecek.
+        services.AddSingleton<IEmployeeAvailabilityReader, TemporaryEmployeeAvailabilityReader>();
+        services.AddScoped<IAssignmentValidator, AssignmentValidator>();
         services.AddSingleton<IAssignmentRule, OverlapRule>();
         services.AddSingleton<IAssignmentRule, AvailabilityRule>();
         services.AddSingleton<IAssignmentRule, SkillRule>();
