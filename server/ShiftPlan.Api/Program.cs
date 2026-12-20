@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using ShiftPlan.Api.Data;
+using ShiftPlan.Api.Interfaces;
 using ShiftPlan.Api.Services;
 
 // server/.env dosyasını okur. Bilgisayarda zaten tanımlı bir ortam değişkeni varsa o geçerli kalır.
@@ -14,8 +16,11 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddDbContext<DataContext>(options =>
     options.UseSqlite(connectionString));
 
-builder.Services.AddControllers().AddErrorResponses();
-builder.Services.AddOpenApi();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .AddErrorResponses();
+builder.Services.AddAuth(builder.Configuration);
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
 
@@ -25,16 +30,19 @@ if (app.Environment.IsDevelopment())
     {
         var db = scope.ServiceProvider.GetRequiredService<DataContext>();
         db.Database.Migrate();
-        DbSeeder.Seed(db);
+        DbSeeder.Seed(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher>());
     }
 
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 app.UseErrorResponses();
 
+app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

@@ -1,10 +1,11 @@
+using ShiftPlan.Api.Interfaces;
 using ShiftPlan.Api.Models;
 
 namespace ShiftPlan.Api.Data;
 
 public static class DbSeeder
 {
-    public static void Seed(DataContext context)
+    public static void Seed(DataContext context, IPasswordHasher hasher)
     {
         if (context.Users.Any())
         {
@@ -114,7 +115,12 @@ public static class DbSeeder
         };
 
         context.Duties.AddRange(dutyA, dutyB);
-        context.Users.AddRange(manager, g001, g002, g003, g004, g005, g006, g007, g008);
+        User[] users = [manager, g001, g002, g003, g004, g005, g006, g007, g008];
+        foreach (var user in users)
+        {
+            user.PasswordHash = hasher.Hash("Parola123!");
+        }
+        context.Users.AddRange(users);
         context.PlanningRules.Add(planningRule);
 
         context.SaveChanges();
