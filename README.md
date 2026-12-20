@@ -45,6 +45,10 @@ Windows ve macOS'ta çalışır.
 
 3. Tarayıcıda http://localhost:5080/scalar adresini aç. Bütün uçlar bu sayfada listelenir ve oradan denenebilir.
 
+Sunucu ilk açılışta `server/ShiftPlan.Api/shiftplan.db` veritabanını oluşturur ve örnek veriyi yükler: yönetici `Y001`, çalışanlar `G001`–`G008`, A ve B görevleri. Veritabanını sıfırlamak için sunucuyu kapatıp bu dosyayı sil.
+
+Migration eklemek için önce `server` klasöründe bir kez `dotnet tool restore` çalıştır, sonra `dotnet ef migrations add <Ad> --project ShiftPlan.Api --output-dir Data/Migrations` yaz.
+
 Testleri çalıştırmak için `server` klasöründe `dotnet test` yaz.
 
 ## Ekip
