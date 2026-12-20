@@ -16,6 +16,8 @@ public static class PlanningSetup
         services.AddScoped<IPlanningRuleService, PlanningRuleService>();
         services.AddScoped<IScheduleRepository, ScheduleRepository>();
         services.AddScoped<IScheduleService, ScheduleService>();
+        services.AddScoped<ICandidateRepository, CandidateRepository>();
+        services.AddScoped<ICandidateService, CandidateService>();
         services.AddScoped<IScheduleRevisionService, ScheduleRevisionService>();
         services.AddSingleton<ICoverageCalculator, CoverageCalculator>();
         services.AddScoped<IScheduleEvents, ScheduleEvents>();
