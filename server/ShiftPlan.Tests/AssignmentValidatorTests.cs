@@ -229,7 +229,7 @@ public class AssignmentValidatorTests
     }
 
     [Fact]
-    public void AddPlanning_AssignmentRules_RegistersSingletonsInOrderWithoutValidator()
+    public void AddPlanning_AssignmentRules_RegistersSingletonsInOrderAndScopedValidator()
     {
         var services = new ServiceCollection();
 
@@ -244,7 +244,12 @@ public class AssignmentValidatorTests
             typeof(ApprovedLeaveRule)
         }, ruleRegistrations.Select(service => service.ImplementationType));
         Assert.All(ruleRegistrations, service => Assert.Equal(ServiceLifetime.Singleton, service.Lifetime));
-        Assert.DoesNotContain(services, service => service.ServiceType == typeof(IAssignmentValidator));
+        var validator = Assert.Single(services, service => service.ServiceType == typeof(IAssignmentValidator));
+        Assert.Equal(typeof(AssignmentValidator), validator.ImplementationType);
+        Assert.Equal(ServiceLifetime.Scoped, validator.Lifetime);
+        var reader = Assert.Single(services, service => service.ServiceType == typeof(IEmployeeAvailabilityReader));
+        Assert.Equal(typeof(TemporaryEmployeeAvailabilityReader), reader.ImplementationType);
+        Assert.Equal(ServiceLifetime.Singleton, reader.Lifetime);
         Assert.DoesNotContain(services, service => service.ServiceType == typeof(AssignmentValidator));
     }
 
