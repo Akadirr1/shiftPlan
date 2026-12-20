@@ -8,10 +8,10 @@ Bu dosya Claude Code, Codex ve diğer ajanlar için tek kaynaktır. `CLAUDE.md` 
 
 - `docs/teknoloji-kararlari.md`: teknolojiler neden seçildi. Seçimi değiştirme önerisi getirmeden önce oku.
 - `docs/api.md`: uçlar, istek ve cevap gövdeleri. Frontend ve backend bu sözleşmeye göre yazılır.
-- SRS: https://claude.ai/artifact/T2DvwJaCYhrAjW8cRfuCqJ
-- Yol haritası ve iş bölümü: https://claude.ai/artifact/1tjqaaemngUoLc7mYyMHzA
+- `docs/srs.md`: gereksinimler ve kabul senaryoları.
+- `docs/yol-haritasi.md`: mimari, desenler, iş bölümü ve issue listesi.
 
-SRS veya yol haritasını açamıyorsan gereksinimi tahmin etme. Issue'daki kabul ölçütünü kullan, orada da yoksa sor.
+SRS ve yol haritasının tek kaynağı bu iki dosyadır, değişiklik PR ile yapılır. Gereksinim SRS'de ve issue'da yazmıyorsa tahmin etme, sor.
 
 ## Teknoloji
 
@@ -79,7 +79,7 @@ docs/                    API sözleşmesi ve ders belgeleri
 - Dal adı: `feature/<issue no>-<kısa ad>`. Commit mesajı ne yapıldığını söyler: `Çakışan vardiyaya atama engellendi`.
 - Başka bir üyenin incelemesi zorunlu değildir. İşin sahibi dener, testler geçer, PR'ını kendisi birleştirir.
 - Yalnızca issue'daki dosya alanında çalış. Başkasının alanında değişiklik gerekiyorsa PR'a yaz, kendin değiştirme.
-- Ortak dosyalar: `docs/api.md`, `Interfaces/`, `Models/`, `Data/`, `client/package.json`. Bunlardaki değişiklik ayrı ve küçük bir PR olur, önce o birleşir.
+- Ortak dosyalar: `docs/api.md`, `docs/srs.md`, `docs/yol-haritasi.md`, `Interfaces/`, `Models/`, `Data/`, `client/package.json`. Bunlardaki değişiklik ayrı ve küçük bir PR olur, önce o birleşir.
 - İhtiyacın olan parça henüz yazılmadıysa bekleme. Arayüzüne göre yaz, testte sahte uygulama kullan. İstemcide `docs/api.md` içindeki örnek cevabı kullan.
 - Yeni davranış testiyle birlikte gelir. PR açmadan önce testleri çalıştır, sonucu PR'a yaz.
 - Testler gerçek SQLite ile çalışır, EF Core InMemory kullanılmaz.
