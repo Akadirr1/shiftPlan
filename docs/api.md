@@ -466,7 +466,7 @@ Yayımlanmış plandaki açığa yedek atar ve yeni sürüm oluşturur.
 { "shiftKey": "5f0c7a52-0c51-4c1e-9a7e-2f4a4d0a9b11", "duty": "A", "employeeId": 9 }
 ```
 
-Cevap 200: `{ "version": 5, "remainingOpen": 0 }`. Kural engeli 409 `RULE_VIOLATION`.
+Cevap 200: `{ "version": 5, "remainingOpen": 0 }`. `remainingOpen` o görevde kalan açıktır. Kural engeli 409 `RULE_VIOLATION`. Görevde açık yoksa 409 `REQUIREMENT_FULL`. Plan bu sırada başka bir değişiklikle yeni sürüme geçtiyse 409 `STALE_VERSION`.
 
 ---
 
