@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using ShiftPlan.Api.Data;
+using ShiftPlan.Api.Services;
 
 // server/.env dosyasını okur. Bilgisayarda zaten tanımlı bir ortam değişkeni varsa o geçerli kalır.
 DotNetEnv.Env.NoClobber().TraversePath().Load();
@@ -13,7 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 builder.Services.AddDbContext<DataContext>(options =>
     options.UseSqlite(connectionString));
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddErrorResponses();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -31,8 +32,12 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.UseErrorResponses();
+
 app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+
+public partial class Program;
