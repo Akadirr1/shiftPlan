@@ -31,7 +31,19 @@ Windows ve macOS'ta çalışır.
 
 ## Kurulum
 
-Kod iskeleti ilk PR'larla eklenecek. Çalıştırma komutları o PR'larda bu bölüme yazılacak.
+### Sunucu
+
+1. `server/.env.example` dosyasını aynı klasöre `.env` adıyla kopyala ve içindeki değerleri doldur. `.env` repoya girmez.
+2. Sunucuyu başlat:
+
+   ```
+   cd server
+   dotnet run --project ShiftPlan.Api
+   ```
+
+3. Tarayıcıda http://localhost:5080/scalar adresini aç. Bütün uçlar bu sayfada listelenir ve oradan denenebilir.
+
+Testleri çalıştırmak için `server` klasöründe `dotnet test` yaz.
 
 ## Ekip
 

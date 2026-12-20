@@ -1,0 +1,29 @@
+# .NET derleme çıktısı
+bin/
+obj/
+TestResults/
+
+# Veritabanı dosyaları
+*.db
+*.db-shm
+*.db-wal
+
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Expo ve Node
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Editör ve işletim sistemi
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

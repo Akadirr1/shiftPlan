@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ShiftPlan.Api/ShiftPlan.Api.csproj" />
+  <Project Path="ShiftPlan.Tests/ShiftPlan.Tests.csproj" />
+</Solution>
