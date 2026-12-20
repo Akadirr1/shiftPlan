@@ -129,4 +129,6 @@ Geliştirme Windows'ta, sunum büyük ihtimalle macOS'ta yapılır. Her şey iki
 
 - Kod ve dosya adları İngilizce, arayüz metinleri ve belgeler Türkçe.
 - Gereksiz soyutlama, kullanılmayan kod ve açıklaması kendinden belli yorum ekleme.
+- Yorum az olur. Yalnızca kodun neden öyle yazıldığı okuyunca anlaşılmıyorsa, üstüne 1–2 satırlık sade bir Türkçe yorum yazılır. Her metoda ve her satıra yorum eklenmez.
+- Kod, ekipten birinin kendi eliyle yazacağı gibi düz ve okunur olur. Kısa olsun diye anlaşılmayan kısaltma (`usr`, `cnt`, `tkn`), döngü sayacı dışında tek harfli değişken, iç içe `?:` ve tek satıra sıkıştırılmış zincirler kullanılmaz. Değişken ve metot adları ne yaptığını tam söyler.
 - Arayüzde lacivert/mavi ve krem/bej yapay zekâ paletleri kullanılmaz. Uyarılarda renkle birlikte metin de bulunur.
