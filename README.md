@@ -38,8 +38,10 @@ Windows ve macOS'ta çalışır.
 
    ```
    cd server
-   dotnet run --project ShiftPlan.Api
+   dotnet watch --project ShiftPlan.Api
    ```
+
+   `dotnet watch`, Node'daki nodemon gibi çalışır: kod kaydedilince değişikliği çalışan sunucuya uygular, uygulayamazsa sunucuyu yeniden başlatır. Elle yeniden başlatmak için `Ctrl+R`. İzlemeden tek seferlik çalıştırmak için `dotnet run --project ShiftPlan.Api`.
 
 3. Tarayıcıda http://localhost:5080/scalar adresini aç. Bütün uçlar bu sayfada listelenir ve oradan denenebilir.
 
