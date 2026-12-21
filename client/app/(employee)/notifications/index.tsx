@@ -78,7 +78,7 @@ function NotificationRow({ notification, onMarkRead }: { notification: AppNotifi
       className={`flex-row gap-3 rounded-xl border p-4 ${unread ? 'border-brand-200 bg-brand-50 active:bg-brand-100' : 'border-ink-200 bg-white'}`}
     >
       <View className={`h-10 w-10 items-center justify-center rounded-full ${unread ? 'bg-brand-600' : 'bg-ink-200'}`}>
-        <Ionicons name={KIND_ICON[notification.kind]} size={20} color={unread ? '#ffffff' : '#71717a'} />
+        <Ionicons name={KIND_ICON[notification.kind]} size={20} color={unread ? '#ffffff' : '#52525b'} />
       </View>
       <View className="flex-1 gap-1">
         <View className="flex-row flex-wrap items-center gap-2">

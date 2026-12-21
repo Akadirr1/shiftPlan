@@ -6,6 +6,14 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
+      // Telefonda okunabilirlik için yazılar Tailwind varsayılanından bir kademe büyük.
+      fontSize: {
+        xs: ['13px', '18px'],
+        sm: ['15px', '21px'],
+        base: ['17px', '24px'],
+        lg: ['19px', '26px'],
+        xl: ['22px', '29px'],
+      },
       colors: {
         // Yeşil ana renk ve nötr griler. Lacivert ve krem paletinden kaçınıldı (AGENTS.md, Üslup).
         brand: {
@@ -20,7 +28,8 @@ module.exports = {
         ink: {
           900: '#18181b',
           700: '#3f3f46',
-          500: '#71717a',
+          // Açıklama metinleri için; telefonda güneşte okunabilsin diye koyu tutuldu.
+          500: '#52525b',
           300: '#d4d4d8',
           200: '#e4e4e7',
           100: '#f4f4f5',

@@ -66,7 +66,7 @@ export function RequestCard({
               duty={request.swap.myShift.duty}
             />
           ) : null}
-          <Ionicons name="swap-horizontal" size={20} color="#71717a" />
+          <Ionicons name="swap-horizontal" size={20} color="#52525b" />
           {request.swap.otherShift ? (
             <SwapLine
               label={`Alınan vardiya (${request.swap.otherEmployeeCode})`}
