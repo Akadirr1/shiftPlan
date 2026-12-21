@@ -4,10 +4,21 @@ import { Text, View } from 'react-native';
 
 import { api, type MySchedule } from '@/api';
 import { QueryView } from '@/components/QueryView';
-import { ShiftSummary } from '@/components/ShiftSummary';
+import { ShiftBlock } from '@/components/ShiftSummary';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
-import { Badge, Card, EmptyState, Notice, Screen, SectionTitle } from '@/components/ui';
-import { currentWeekStart, dateKeyOf, formatLongDay, formatRange, formatTimestamp, hoursBetween, weekDays } from '@/lib/dates';
+import { Badge, Card, EmptyState, Notice, Panel, Screen } from '@/components/ui';
+import {
+  currentWeekStart,
+  dateKeyOf,
+  formatLongDay,
+  formatRange,
+  formatTimestamp,
+  hoursBetween,
+  parseLocal,
+  shortDayName,
+  todayKey,
+  weekDays,
+} from '@/lib/dates';
 import { formatHours } from '@/lib/labels';
 
 export default function ScheduleScreen() {
@@ -25,7 +36,6 @@ export default function ScheduleScreen() {
         isEmpty={(data) => data.version === null}
         empty={
           <EmptyState
-            icon="calendar-clear-outline"
             title="Bu hafta için yayımlanmış plan yok"
             description="Yönetici planı yayımlayınca vardiyaların burada görünür."
           />
@@ -39,22 +49,34 @@ export default function ScheduleScreen() {
 
 function WeekView({ schedule }: { schedule: MySchedule }) {
   const totalHours = schedule.shifts.reduce((sum, shift) => sum + hoursBetween(shift.start, shift.end), 0);
+  const nightCount = schedule.shifts.filter((shift) => shift.shiftType === 'Night').length;
+  const today = todayKey();
+  const nextShift = schedule.shifts.find((shift) => dateKeyOf(shift.start) >= today);
 
   return (
     <>
-      <Card className="flex-row flex-wrap items-center justify-between gap-2">
-        <View>
-          <Text className="text-sm text-ink-500">Bu haftaki toplam</Text>
-          <Text className="text-xl font-bold text-ink-900">
-            {schedule.shifts.length} vardiya · {formatHours(totalHours)}
-          </Text>
-        </View>
-        <View className="items-end gap-1">
+      <Card className="gap-4">
+        <View className="flex-row items-start justify-between gap-3">
+          <View className="gap-0.5">
+            <Text className="text-sm font-semibold text-ink-500">Bu haftaki toplam</Text>
+            <Text className="text-3xl font-bold text-ink-900">{formatHours(totalHours)}</Text>
+            <Text className="text-sm text-ink-500">
+              {schedule.shifts.length} vardiya{nightCount > 0 ? ` · ${nightCount} gece` : ''}
+            </Text>
+          </View>
           <Badge label={`Sürüm ${schedule.version}`} tone="success" />
-          {schedule.publishedAt ? (
-            <Text className="text-xs text-ink-500">Yayım: {formatTimestamp(schedule.publishedAt)}</Text>
-          ) : null}
         </View>
+        {nextShift ? (
+          <View className="gap-0.5 rounded-lg bg-brand-50 px-3 py-2.5">
+            <Text className="text-xs font-bold text-brand-700">SIRADAKİ VARDİYA</Text>
+            <Text className="text-base font-semibold text-brand-900">
+              {formatLongDay(dateKeyOf(nextShift.start))} · {formatRange(nextShift.start, nextShift.end)}
+            </Text>
+          </View>
+        ) : null}
+        {schedule.publishedAt ? (
+          <Text className="text-xs text-ink-500">Plan {formatTimestamp(schedule.publishedAt)} tarihinde yayımlandı.</Text>
+        ) : null}
       </Card>
 
       {schedule.changes.length > 0 ? (
@@ -77,25 +99,24 @@ function WeekView({ schedule }: { schedule: MySchedule }) {
       ) : null}
 
       {schedule.shifts.length === 0 ? (
-        <EmptyState
-          icon="cafe-outline"
-          title="Bu hafta vardiyan yok"
-          description="Plan yayımlandı ama sana vardiya yazılmadı."
-        />
+        <EmptyState title="Bu hafta vardiyan yok" description="Plan yayımlandı ama sana vardiya yazılmadı." />
       ) : (
-        <View className="gap-3">
-          <SectionTitle>Günler</SectionTitle>
+        <Panel>
           {weekDays(schedule.weekStart).map((day) => {
             const shiftsOfDay = schedule.shifts.filter((shift) => dateKeyOf(shift.start) === day);
+            const isToday = day === today;
             return (
-              <Card key={day} className={shiftsOfDay.length === 0 ? 'bg-ink-100' : ''}>
-                <View className="gap-3">
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-base font-semibold text-ink-900">{formatLongDay(day)}</Text>
-                    {shiftsOfDay.length === 0 ? <Badge label="Boş" /> : null}
+              <View key={day} className="flex-row gap-3 px-3 py-3">
+                <View className="w-11 items-center gap-0.5">
+                  <Text className={`text-xs font-bold ${isToday ? 'text-brand-700' : 'text-ink-500'}`}>{shortDayName(day)}</Text>
+                  <View className={`h-9 w-9 items-center justify-center rounded-full ${isToday ? 'bg-brand-700' : ''}`}>
+                    <Text className={`text-lg font-bold ${isToday ? 'text-white' : 'text-ink-900'}`}>{parseLocal(day).day}</Text>
                   </View>
+                </View>
+                <View className="flex-1 justify-center gap-2">
+                  {shiftsOfDay.length === 0 ? <Text className="text-sm text-ink-500">Vardiya yok</Text> : null}
                   {shiftsOfDay.map((shift) => (
-                    <ShiftSummary
+                    <ShiftBlock
                       key={`${shift.shiftKey}-${shift.duty}`}
                       start={shift.start}
                       end={shift.end}
@@ -105,10 +126,10 @@ function WeekView({ schedule }: { schedule: MySchedule }) {
                     />
                   ))}
                 </View>
-              </Card>
+              </View>
             );
           })}
-        </View>
+        </Panel>
       )}
     </>
   );

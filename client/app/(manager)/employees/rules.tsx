@@ -133,7 +133,7 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
       </View>
       {save.isError ? <Notice tone="danger" title="Kaydedilemedi">{errorMessage(save.error)}</Notice> : null}
       {saved ? <Notice tone="success" title="Kaydedildi">{periodTargetText(saved)}</Notice> : null}
-      <Button label="Kuralları kaydet" icon="save-outline" loading={save.isPending} onPress={handleSave} />
+      <Button label="Kuralları kaydet" loading={save.isPending} onPress={handleSave} />
     </Card>
   );
 }
@@ -196,7 +196,7 @@ function DutiesSection() {
         </View>
       </View>
       {formError ? <Notice tone="danger">{formError}</Notice> : null}
-      <Button label="Görev ekle" icon="add-circle-outline" variant="secondary" loading={create.isPending} onPress={handleAdd} />
+      <Button label="Görev ekle" variant="secondary" loading={create.isPending} onPress={handleAdd} />
     </Card>
   );
 }

@@ -55,7 +55,6 @@ function RequestList({ statusFilter }: { statusFilter: StatusFilter }) {
       isEmpty={(list) => list.length === 0}
       empty={
         <EmptyState
-          icon="checkmark-done-outline"
           title={statusFilter === 'pending' ? 'Bekleyen talep yok' : 'Henüz talep yok'}
           description="Çalışanlar izin veya takas isteyince burada görünür."
         />
@@ -67,14 +66,17 @@ function RequestList({ statusFilter }: { statusFilter: StatusFilter }) {
             <RequestCard
               key={request.id}
               request={request}
-              owner={`${request.fullName} · ${request.employeeCode}`}
+              owner={{ fullName: request.fullName, code: request.employeeCode }}
               footer={
                 request.status === 'Pending' ? (
-                  <Button
-                    label="Etkisini gör ve karar ver"
-                    icon="eye-outline"
-                    onPress={() => router.push(`/(manager)/requests/${request.id}` as Href)}
-                  />
+                  <View className="mt-1 self-start">
+                    <Button
+                      label="Etkisini gör ve karar ver"
+                      variant="secondary"
+                      compact
+                      onPress={() => router.push(`/(manager)/requests/${request.id}` as Href)}
+                    />
+                  </View>
                 ) : null
               }
             />
@@ -131,7 +133,6 @@ function AbsenceList({ statusFilter }: { statusFilter: StatusFilter }) {
         isEmpty={(list) => list.length === 0}
         empty={
           <EmptyState
-            icon="medkit-outline"
             title={statusFilter === 'pending' ? 'Doğrulanmayı bekleyen bildirim yok' : 'Henüz devamsızlık bildirimi yok'}
             description="Çalışan gelemeyeceği vardiyayı bildirince burada görünür."
           />
@@ -155,7 +156,9 @@ function AbsenceList({ statusFilter }: { statusFilter: StatusFilter }) {
                       Doğrulanırsa kişi bu vardiyadan çıkar
                       {absence.openIfVerified > 0 ? ` ve Görev ${absence.duty} için ${absence.openIfVerified} kişilik açık olur.` : '.'}
                     </Text>
-                    <Button label="Devamsızlığı doğrula" icon="checkmark-circle-outline" onPress={() => setPending(absence)} />
+                    <View className="mt-1 self-start">
+                      <Button label="Devamsızlığı doğrula" variant="secondary" compact onPress={() => setPending(absence)} />
+                    </View>
                   </>
                 ) : null}
               </Card>

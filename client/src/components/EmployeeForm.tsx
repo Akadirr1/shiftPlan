@@ -155,7 +155,7 @@ export function EmployeeForm({
       />
 
       {!isNew ? (
-        <View className="flex-row items-center justify-between gap-3 rounded-lg border border-ink-300 bg-white p-3">
+        <View className="flex-row items-center justify-between gap-3 py-1">
           <View className="flex-1">
             <Text className="text-base font-medium text-ink-900">{isActive ? 'Aktif' : 'Pasif'}</Text>
             <Text className="text-xs text-ink-500">Pasif çalışan giriş yapamaz ve atanamaz.</Text>
@@ -164,13 +164,13 @@ export function EmployeeForm({
             accessibilityLabel="Çalışan aktif"
             value={isActive}
             onValueChange={setIsActive}
-            trackColor={{ true: '#2e8a5a', false: '#d4d4d8' }}
+            trackColor={{ true: '#1c5c3b', false: '#d4d4d8' }}
           />
         </View>
       ) : null}
 
       {serverError ? <Notice tone="danger" title="Kaydedilemedi">{serverError}</Notice> : null}
-      <Button label={submitLabel} icon="save-outline" loading={submitting} onPress={handleSubmit} />
+      <Button label={submitLabel} loading={submitting} onPress={handleSubmit} />
     </View>
   );
 }

@@ -24,7 +24,7 @@ export default function MyRequestsScreen() {
     <Screen refreshing={requests.isRefetching} onRefresh={() => void requests.refetch()}>
       <View className="flex-row flex-wrap gap-2">
         <View className="flex-1">
-          <Button label="İzin iste" icon="add-circle-outline" onPress={() => router.push('/(employee)/requests/leave')} />
+          <Button label="İzin iste" onPress={() => router.push('/(employee)/requests/leave')} />
         </View>
       </View>
 
@@ -43,7 +43,6 @@ export default function MyRequestsScreen() {
         isEmpty={(list) => list.filter((request) => matches(request, filter)).length === 0}
         empty={
           <EmptyState
-            icon="document-text-outline"
             title={filter === 'all' ? 'Henüz talebin yok' : 'Bu grupta talep yok'}
             description="İzin veya takas istediğinde durumunu burada izlersin."
           />

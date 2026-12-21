@@ -79,7 +79,6 @@ export default function RequestDecisionScreen() {
         <QueryView query={requests}>
           {() => (
             <EmptyState
-              icon="search-outline"
               title="Talep bulunamadı"
               action={<Button label="Talep listesine dön" variant="secondary" onPress={() => router.replace('/(manager)/requests' as Href)} />}
             />
@@ -91,7 +90,7 @@ export default function RequestDecisionScreen() {
 
   return (
     <Screen>
-      <RequestCard request={request} owner={`${request.fullName} · ${request.employeeCode}`} />
+      <RequestCard request={request} owner={{ fullName: request.fullName, code: request.employeeCode }} />
 
       {result ? (
         <Card className="gap-3">
@@ -101,7 +100,7 @@ export default function RequestDecisionScreen() {
               : 'Plan değişmedi. Çalışan kararı ve gerekçeni Taleplerim ekranında görecek.'}
           </Notice>
           {result.decision === 'approve' && result.data.openShifts.length > 0 ? (
-            <Button label="Haftalık plana git ve yedek ata" icon="grid-outline" onPress={() => router.navigate('/(manager)/plan' as Href)} />
+            <Button label="Haftalık plana git ve yedek ata" onPress={() => router.navigate('/(manager)/plan' as Href)} />
           ) : null}
           <Button label="Talep listesine dön" variant="secondary" onPress={() => router.back()} />
         </Card>
@@ -146,7 +145,6 @@ export default function RequestDecisionScreen() {
               <View className="min-w-[140px] flex-1">
                 <Button
                   label="Onayla"
-                  icon="checkmark"
                   disabled={!preview.data?.canApprove}
                   loading={decide.isPending && decide.variables?.decision === 'approve'}
                   onPress={() => preview.data && submit('approve', preview.data.requestVersion)}
@@ -155,7 +153,6 @@ export default function RequestDecisionScreen() {
               <View className="min-w-[140px] flex-1">
                 <Button
                   label="Reddet"
-                  icon="close"
                   variant="danger"
                   disabled={!preview.data}
                   loading={decide.isPending && decide.variables?.decision === 'reject'}

@@ -1,18 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, Text, View } from 'react-native';
 
-import { errorMessage, type AppNotification, type NotificationKind } from '@/api';
+import { errorMessage, type AppNotification } from '@/api';
 import { QueryView } from '@/components/QueryView';
-import { Badge, Button, EmptyState, Notice, Screen, type IconName } from '@/components/ui';
+import { Badge, Button, EmptyState, Notice, Panel, Screen } from '@/components/ui';
 import { formatTimestamp } from '@/lib/dates';
 import { NOTIFICATION_KIND_LABEL } from '@/lib/labels';
 import { useMarkRead, useNotifications } from '@/lib/useNotifications';
-
-const KIND_ICON: Record<NotificationKind, IconName> = {
-  SchedulePublished: 'calendar-outline',
-  RequestDecided: 'document-text-outline',
-  AbsenceVerified: 'medkit-outline',
-};
 
 export default function NotificationsScreen() {
   const notifications = useNotifications();
@@ -28,7 +21,6 @@ export default function NotificationsScreen() {
         {unread.length > 0 ? (
           <Button
             label="Tümünü okundu işaretle"
-            icon="checkmark-done-outline"
             variant="secondary"
             compact
             loading={markRead.isPending}
@@ -44,14 +36,13 @@ export default function NotificationsScreen() {
         isEmpty={(list) => list.length === 0}
         empty={
           <EmptyState
-            icon="notifications-off-outline"
             title="Henüz bildirimin yok"
             description="Plan yayımlanınca veya talebin karara bağlanınca burada görürsün."
           />
         }
       >
         {(list) => (
-          <View className="gap-2">
+          <Panel>
             {list.map((notification) => (
               <NotificationRow
                 key={notification.id}
@@ -59,7 +50,7 @@ export default function NotificationsScreen() {
                 onMarkRead={() => markRead.mutate([notification.id])}
               />
             ))}
-          </View>
+          </Panel>
         )}
       </QueryView>
       <Text className="text-center text-xs text-ink-500">Liste 30 saniyede bir kendiliğinden yenilenir.</Text>
@@ -75,19 +66,17 @@ function NotificationRow({ notification, onMarkRead }: { notification: AppNotifi
       accessibilityLabel={`${notification.message}${unread ? ', okunmadı. Okundu işaretlemek için dokun.' : ', okundu.'}`}
       disabled={!unread}
       onPress={onMarkRead}
-      className={`flex-row gap-3 rounded-xl border p-4 ${unread ? 'border-brand-200 bg-brand-50 active:bg-brand-100' : 'border-ink-200 bg-white'}`}
+      className={`flex-row gap-3 px-4 py-4 ${unread ? 'bg-brand-50 active:bg-brand-100' : ''}`}
     >
-      <View className={`h-10 w-10 items-center justify-center rounded-full ${unread ? 'bg-brand-600' : 'bg-ink-200'}`}>
-        <Ionicons name={KIND_ICON[notification.kind]} size={20} color={unread ? '#ffffff' : '#52525b'} />
-      </View>
+      <View className={`mt-2 h-2.5 w-2.5 rounded-full ${unread ? 'bg-brand-600' : 'bg-transparent'}`} />
       <View className="flex-1 gap-1">
         <View className="flex-row flex-wrap items-center gap-2">
-          <Text className="text-xs font-semibold text-ink-500">{NOTIFICATION_KIND_LABEL[notification.kind]}</Text>
+          <Text className="text-sm font-semibold text-ink-500">{NOTIFICATION_KIND_LABEL[notification.kind]}</Text>
           {unread ? <Badge label="Yeni" tone="brand" /> : null}
         </View>
         <Text className={`text-base ${unread ? 'font-semibold text-ink-900' : 'text-ink-700'}`}>{notification.message}</Text>
-        <Text className="text-xs text-ink-500">{formatTimestamp(notification.createdAt)}</Text>
-        {unread ? <Text className="text-xs font-medium text-brand-700">Okundu işaretlemek için dokun</Text> : null}
+        <Text className="text-sm text-ink-500">{formatTimestamp(notification.createdAt)}</Text>
+        {unread ? <Text className="text-sm text-brand-700">Okundu işaretlemek için dokun</Text> : null}
       </View>
     </Pressable>
   );
