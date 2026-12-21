@@ -9,6 +9,7 @@ export default function EmployeeLayout() {
     <RoleGate role="Employee">
       <Tabs screenOptions={screenOptions}>
         <Tabs.Screen name="schedule" options={{ title: 'Vardiyalarım', tabBarIcon: tabIcon('calendar-outline') }} />
+        <Tabs.Screen name="availability" options={{ title: 'Müsaitlik', tabBarIcon: tabIcon('time-outline') }} />
       </Tabs>
     </RoleGate>
   );

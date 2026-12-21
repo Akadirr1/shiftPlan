@@ -201,19 +201,25 @@ function createStore() {
     weeklyMaxHours: 48,
   };
 
-  // G007'nin müsaitliği yok: aday listesinde "müsaitlik girilmemiş" nedeniyle çıkar.
+  // Çalışanlar döngüdeki çalışma günlerinde müsaittir, tatil günleri boştur.
+  // G006 her gün müsait olduğu için yedek adayı olarak çıkar.
+  // G007'nin müsaitliği yok: aday listesinde "müsaitlik girilmemiş" nedeniyle elenir.
   const availability: { id: number; employeeId: number; start: string; end: string }[] = [];
   users
     .filter((user) => user.role === 'Employee' && user.code !== 'G007')
     .forEach((user) => {
-      [lastWeek, thisWeek, nextWeek].forEach((week) => {
-        availability.push({
-          id: nextId(),
-          employeeId: user.id,
-          start: `${week}T00:00:00`,
-          end: `${addDays(week, 7)}T00:00:00`,
+      if (user.code === 'G006') {
+        [lastWeek, thisWeek, nextWeek].forEach((week) => {
+          availability.push({ id: nextId(), employeeId: user.id, start: `${week}T00:00:00`, end: `${addDays(week, 7)}T00:00:00` });
         });
-      });
+        return;
+      }
+      for (let offset = 0; offset < 21; offset += 1) {
+        const day = addDays(lastWeek, offset);
+        if (isWorkingDayInCycle(user.cycleStart as string, day)) {
+          availability.push({ id: nextId(), employeeId: user.id, start: `${day}T08:00:00`, end: `${addDays(day, 1)}T08:00:00` });
+        }
+      }
     });
 
   const weeks = new Map<string, MockWeek>();
