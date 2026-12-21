@@ -390,10 +390,15 @@ function createStore() {
             if (requirement.assignments.length >= requirement.required) {
               return;
             }
-            const alreadyInShift = shift.requirements.some((other) =>
-              other.assignments.some((assignment) => assignment.employeeId === user.id),
+            // Döngüde günde tek 12 saatlik vardiya çalışılır.
+            const alreadyWorksThatDay = plan.shifts.some(
+              (other) =>
+                dateKeyOf(other.start) === day &&
+                other.requirements.some((otherRequirement) =>
+                  otherRequirement.assignments.some((assignment) => assignment.employeeId === user.id),
+                ),
             );
-            if (alreadyInShift) {
+            if (alreadyWorksThatDay) {
               return;
             }
             if (ruleReasons(plan, weekStart, shift, requirement.duty, user.id).length === 0) {
