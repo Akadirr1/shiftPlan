@@ -1,0 +1,15 @@
+import { Tabs } from 'expo-router';
+
+import { RoleGate } from '@/auth/RoleGate';
+import { tabIcon, useTabScreenOptions } from '@/components/navigation';
+
+export default function EmployeeLayout() {
+  const screenOptions = useTabScreenOptions();
+  return (
+    <RoleGate role="Employee">
+      <Tabs screenOptions={screenOptions}>
+        <Tabs.Screen name="schedule" options={{ title: 'Vardiyalarım', tabBarIcon: tabIcon('calendar-outline') }} />
+      </Tabs>
+    </RoleGate>
+  );
+}

@@ -56,6 +56,35 @@ Migration eklemek için önce `server` klasöründe bir kez `dotnet tool restore
 
 Testleri çalıştırmak için `server` klasöründe `dotnet test` yaz.
 
+### İstemci (web ve telefon)
+
+Web sitesi ve telefon uygulaması `client/` klasöründeki tek Expo projesinden çıkar.
+
+1. Paketleri kur:
+
+   ```
+   cd client
+   npm install
+   ```
+
+2. Sunucu adresini seç. `client/.env.example` dosyasını aynı klasöre `.env` adıyla kopyala.
+   - `EXPO_PUBLIC_API_URL` boş kalırsa uygulama `docs/api.md` örneklerine uyan örnek veriyle çalışır, sunucu gerekmez. Veri uygulama yeniden yüklenince sıfırlanır.
+   - Gerçek sunucu için `EXPO_PUBLIC_API_URL=http://localhost:5080/api` yaz. Telefonda denerken `localhost` yerine bilgisayarın ağ adresini yaz, örneğin `http://192.168.1.20:5080/api`.
+   - `.env` değişince Expo'yu kapatıp `npx expo start --clear` ile yeniden başlat.
+
+3. Uygulamayı başlat:
+
+   ```
+   npx expo start
+   ```
+
+   - Tarayıcıda açmak için terminalde `w` tuşuna bas veya `npx expo start --web` yaz. Adres: http://localhost:8081
+   - Telefonda açmak için Expo Go uygulamasıyla terminaldeki QR kodu okut. Telefon ve bilgisayar aynı ağda olmalı.
+
+Örnek hesaplar sunucudakiyle aynıdır: yönetici `Y001`, çalışanlar `G001`–`G008`, parola `Parola123!`.
+
+Kod denetimi için `client` klasöründe `npm run typecheck` yaz.
+
 ## Ekip
 
 Abdülkadir İvenç, Cenk Aktaş, Baki
