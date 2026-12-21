@@ -1,15 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { api, errorMessage, isApiError, type WeekPlan } from '@/api';
+import { api, errorMessage, isApiError, type PlanShift, type WeekPlan } from '@/api';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { QueryView } from '@/components/QueryView';
 import { PlanDayList } from '@/components/plan/PlanDayList';
 import { PlanSummary } from '@/components/plan/PlanSummary';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
 import { Button, Card, EmptyState, Notice, Screen, Segmented } from '@/components/ui';
-import { currentWeekStart } from '@/lib/dates';
-import { planKeys, useDraft, usePublished } from '@/lib/planQueries';
+import { currentWeekStart, dateKeyOf, formatLongDay, formatRange } from '@/lib/dates';
+import { planHref, planKeys, useDraft, usePublished } from '@/lib/planQueries';
 
 type PlanView = 'draft' | 'published';
 
@@ -80,7 +82,7 @@ export default function PlanScreen() {
                   onPress={() => createDraft.mutate(true)}
                 />
                 <Button
-                  label="Boş atamalı taslak oluştur"
+                  label="Öneri olmadan taslak oluştur"
                   icon="document-outline"
                   variant="secondary"
                   loading={createDraft.isPending && createDraft.variables === false}
@@ -115,6 +117,31 @@ export default function PlanScreen() {
 }
 
 function DraftView({ plan, onRecreate, recreating }: { plan: WeekPlan; onRecreate: () => void; recreating: boolean }) {
+  const queryClient = useQueryClient();
+  const weekStart = plan.weekStart;
+  const [shiftToDelete, setShiftToDelete] = useState<PlanShift | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: planKeys.week(weekStart) });
+
+  const deleteShift = useMutation({
+    mutationFn: (shift: PlanShift) => api.deleteShift(shift.id),
+    onSuccess: () => {
+      setShiftToDelete(null);
+      refresh();
+    },
+    onError: (error) => {
+      setShiftToDelete(null);
+      setActionError(errorMessage(error));
+    },
+  });
+
+  const removeAssignment = useMutation({
+    mutationFn: (assignmentId: number) => api.deleteAssignment(assignmentId),
+    onSuccess: refresh,
+    onError: (error) => setActionError(errorMessage(error)),
+  });
+
   return (
     <View className="gap-4">
       {plan.isStale ? (
@@ -129,7 +156,44 @@ function DraftView({ plan, onRecreate, recreating }: { plan: WeekPlan; onRecreat
         </Notice>
       ) : null}
       <PlanSummary plan={plan} />
-      <PlanDayList plan={plan} />
+      <Button
+        label="Vardiya ekle"
+        icon="add-circle-outline"
+        variant="secondary"
+        onPress={() => router.push(planHref('shift', { weekStart }))}
+      />
+      {actionError ? <Notice tone="danger" title="İşlem yapılamadı">{actionError}</Notice> : null}
+      <PlanDayList
+        plan={plan}
+        actionsFor={(shift) => ({
+          onEdit: () => router.push(planHref('shift', { weekStart, shiftId: shift.id })),
+          onDelete: () => {
+            setActionError(null);
+            setShiftToDelete(shift);
+          },
+          onAssign: (requirement) =>
+            router.push(planHref('assign', { weekStart, shiftId: shift.id, duty: requirement.duty, mode: 'draft' })),
+          onRemoveAssignment: (assignment) => {
+            setActionError(null);
+            removeAssignment.mutate(assignment.id);
+          },
+          busyAssignmentId: removeAssignment.isPending ? removeAssignment.variables : null,
+        })}
+      />
+      <ConfirmDialog
+        visible={shiftToDelete !== null}
+        title="Vardiya silinsin mi?"
+        message={
+          shiftToDelete
+            ? `${formatLongDay(dateKeyOf(shiftToDelete.start))} ${formatRange(shiftToDelete.start, shiftToDelete.end)} vardiyası ve atamaları taslaktan silinecek.`
+            : undefined
+        }
+        confirmLabel="Sil"
+        destructive
+        loading={deleteShift.isPending}
+        onCancel={() => setShiftToDelete(null)}
+        onConfirm={() => shiftToDelete && deleteShift.mutate(shiftToDelete)}
+      />
     </View>
   );
 }
