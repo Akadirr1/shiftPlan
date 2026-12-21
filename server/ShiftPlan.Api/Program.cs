@@ -24,6 +24,7 @@ builder.Services.AddPlanning();
 builder.Services.AddEmployees();
 builder.Services.AddRequests();
 builder.Services.AddNotificationsAndAbsences();
+builder.Services.AddCompletion();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
