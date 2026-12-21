@@ -89,7 +89,9 @@ export function RequestCard({
           <Text className="text-xs text-ink-500">Karar: {formatTimestamp(request.decision.decidedAt)}</Text>
         </View>
       ) : request.status === 'Pending' ? (
-        <Text className="text-sm text-amber-900">Yöneticinin kararı bekleniyor. Karara kadar planın değişmez.</Text>
+        <Text className="text-sm text-amber-900">
+          {owner ? 'Karar bekliyor. Karara kadar yayımlanmış plan değişmez.' : 'Yöneticinin kararı bekleniyor. Karara kadar planın değişmez.'}
+        </Text>
       ) : null}
 
       {footer}

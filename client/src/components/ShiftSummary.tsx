@@ -16,7 +16,7 @@ export function ShiftSummary({
 }: {
   start: string;
   end: string;
-  shiftType: ShiftType;
+  shiftType?: ShiftType;
   duty?: string;
   showDay?: boolean;
   extra?: string;
@@ -24,14 +24,21 @@ export function ShiftSummary({
   const isNight = shiftType === 'Night';
   return (
     <View className="flex-row items-center gap-3">
-      <View className={`h-10 w-10 items-center justify-center rounded-lg ${isNight ? 'bg-ink-900' : 'bg-amber-100'}`}>
-        <Ionicons name={isNight ? 'moon' : 'sunny'} size={20} color={isNight ? '#ffffff' : '#92400e'} />
-      </View>
+      {shiftType ? (
+        <View className={`h-10 w-10 items-center justify-center rounded-lg ${isNight ? 'bg-ink-900' : 'bg-amber-100'}`}>
+          <Ionicons name={isNight ? 'moon' : 'sunny'} size={20} color={isNight ? '#ffffff' : '#92400e'} />
+        </View>
+      ) : (
+        <View className="h-10 w-10 items-center justify-center rounded-lg bg-ink-200">
+          <Ionicons name="time-outline" size={20} color="#3f3f46" />
+        </View>
+      )}
       <View className="flex-1">
         {showDay ? <Text className="text-sm font-semibold text-ink-900">{formatLongDay(dateKeyOf(start))}</Text> : null}
         <Text className={showDay ? 'text-sm text-ink-700' : 'text-base font-semibold text-ink-900'}>{formatRange(start, end)}</Text>
         <Text className="text-xs text-ink-500">
-          {SHIFT_TYPE_LABEL[shiftType]} vardiyası{duty ? ` · Görev ${duty}` : ''}
+          {shiftType ? `${SHIFT_TYPE_LABEL[shiftType]} vardiyası` : 'Vardiya'}
+          {duty ? ` · Görev ${duty}` : ''}
           {extra ? ` · ${extra}` : ''}
         </Text>
       </View>
