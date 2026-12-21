@@ -14,4 +14,7 @@ public record EmployeeAvailability(
     bool IsActive,
     IReadOnlyList<int> DutyIds,
     IReadOnlyList<TimeRange> Available,
-    IReadOnlyList<TimeRange> ApprovedLeaves);
+    IReadOnlyList<TimeRange> ApprovedLeaves)
+{
+    public IReadOnlyList<TimeRange> VerifiedAbsences { get; init; } = [];
+}
