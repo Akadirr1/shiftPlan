@@ -1,0 +1,183 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+
+import { api, errorMessage, isApiError, type PlanningRules } from '@/api';
+import { QueryView } from '@/components/QueryView';
+import { Button, Card, Notice, Screen, SectionTitle, TextField } from '@/components/ui';
+import { compareLocal, parseDateInput, toDateInput } from '@/lib/dates';
+import { periodTargetText } from '@/lib/rules';
+
+export default function RulesScreen() {
+  const rules = useQuery({ queryKey: ['planning-rules'], queryFn: () => api.getPlanningRules() });
+  return (
+    <Screen>
+      <QueryView query={rules}>{(data) => <RulesForm initial={data} />}</QueryView>
+      <DutiesSection />
+    </Screen>
+  );
+}
+
+type RuleErrors = Partial<Record<'periodStart' | 'periodEnd' | 'weeklyTargetHours' | 'weeklyMaxHours', string>>;
+
+function parseHours(value: string): number | null {
+  if (!/^\d+$/.test(value.trim())) {
+    return null;
+  }
+  return Number(value.trim());
+}
+
+function RulesForm({ initial }: { initial: PlanningRules }) {
+  const queryClient = useQueryClient();
+  const [periodStart, setPeriodStart] = useState(toDateInput(initial.periodStart));
+  const [periodEnd, setPeriodEnd] = useState(toDateInput(initial.periodEnd));
+  const [target, setTarget] = useState(String(initial.weeklyTargetHours));
+  const [max, setMax] = useState(initial.weeklyMaxHours === null ? '' : String(initial.weeklyMaxHours));
+  const [errors, setErrors] = useState<RuleErrors>({});
+  const [saved, setSaved] = useState<PlanningRules | null>(null);
+
+  const save = useMutation({
+    mutationFn: (body: PlanningRules) => api.updatePlanningRules(body),
+    onSuccess: (data) => {
+      setSaved(data);
+      void queryClient.invalidateQueries({ queryKey: ['planning-rules'] });
+    },
+    onMutate: () => setSaved(null),
+  });
+
+  function handleSave() {
+    const next: RuleErrors = {};
+    const start = parseDateInput(periodStart);
+    const end = parseDateInput(periodEnd);
+    const targetHours = parseHours(target);
+    const maxHours = max.trim() ? parseHours(max) : null;
+    if (!start) next.periodStart = 'Tarihi GG.AA.YYYY biçiminde yaz.';
+    if (!end) next.periodEnd = 'Tarihi GG.AA.YYYY biçiminde yaz.';
+    if (start && end && compareLocal(`${end}T00:00:00`, `${start}T00:00:00`) <= 0) {
+      next.periodEnd = 'Dönem bitişi başlangıçtan sonra olmalı.';
+    }
+    if (targetHours === null || targetHours < 1 || targetHours > 168) next.weeklyTargetHours = '1 ile 168 arasında tam sayı yaz.';
+    if (max.trim() && (maxHours === null || maxHours < 1 || maxHours > 168)) next.weeklyMaxHours = '1 ile 168 arasında tam sayı yaz veya boş bırak.';
+    setErrors(next);
+    if (Object.keys(next).length > 0 || !start || !end || targetHours === null) {
+      return;
+    }
+    save.mutate({ periodStart: start, periodEnd: end, weeklyTargetHours: targetHours, weeklyMaxHours: maxHours });
+  }
+
+  const serverFields = isApiError(save.error) ? save.error.fields : {};
+
+  return (
+    <Card className="gap-4">
+      <SectionTitle>Saat kuralları</SectionTitle>
+      <Text className="text-sm text-ink-500">
+        Hedef bir amaçtır, üst sınır ise atamayı engeller. Üst sınır 48 ise 48 saat kabul edilir, 49 engellenir.
+      </Text>
+      <View className="flex-row flex-wrap gap-3">
+        <View className="min-w-[150px] flex-1">
+          <TextField label="Dönem başlangıcı" value={periodStart} onChangeText={setPeriodStart} placeholder="GG.AA.YYYY" maxLength={10} error={errors.periodStart ?? serverFields.periodStart} />
+        </View>
+        <View className="min-w-[150px] flex-1">
+          <TextField
+            label="Dönem bitişi"
+            value={periodEnd}
+            onChangeText={setPeriodEnd}
+            placeholder="GG.AA.YYYY"
+            maxLength={10}
+            error={errors.periodEnd ?? serverFields.periodEnd}
+            hint="Bitiş günü döneme dahil değildir."
+          />
+        </View>
+      </View>
+      <View className="flex-row flex-wrap gap-3">
+        <View className="min-w-[150px] flex-1">
+          <TextField
+            label="Haftalık hedef (saat)"
+            value={target}
+            onChangeText={setTarget}
+            keyboardType="number-pad"
+            maxLength={3}
+            error={errors.weeklyTargetHours ?? serverFields.weeklyTargetHours}
+          />
+        </View>
+        <View className="min-w-[150px] flex-1">
+          <TextField
+            label="Haftalık üst sınır (saat)"
+            value={max}
+            onChangeText={setMax}
+            keyboardType="number-pad"
+            maxLength={3}
+            placeholder="Boş: sınır yok"
+            error={errors.weeklyMaxHours ?? serverFields.weeklyMaxHours}
+          />
+        </View>
+      </View>
+      {save.isError ? <Notice tone="danger" title="Kaydedilemedi">{errorMessage(save.error)}</Notice> : null}
+      {saved ? <Notice tone="success" title="Kaydedildi">{periodTargetText(saved)}</Notice> : null}
+      <Button label="Kuralları kaydet" icon="save-outline" loading={save.isPending} onPress={handleSave} />
+    </Card>
+  );
+}
+
+function DutiesSection() {
+  const queryClient = useQueryClient();
+  const duties = useQuery({ queryKey: ['duties'], queryFn: () => api.getDuties() });
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const create = useMutation({
+    mutationFn: () => api.createDuty({ code: code.trim(), name: name.trim() }),
+    onSuccess: () => {
+      setCode('');
+      setName('');
+      void queryClient.invalidateQueries({ queryKey: ['duties'] });
+    },
+    onError: (error) => {
+      if (isApiError(error) && error.code === 'CODE_EXISTS') {
+        setFormError('Bu kodla bir görev zaten var.');
+      } else {
+        setFormError(errorMessage(error));
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (code || name) setFormError(null);
+  }, [code, name]);
+
+  function handleAdd() {
+    if (!code.trim() || !name.trim()) {
+      setFormError('Görev kodu ve adı zorunlu.');
+      return;
+    }
+    create.mutate();
+  }
+
+  return (
+    <Card className="gap-4">
+      <SectionTitle>Görevler</SectionTitle>
+      <QueryView query={duties}>
+        {(list) => (
+          <View className="gap-1">
+            {list.map((duty) => (
+              <Text key={duty.code} className="text-sm text-ink-700">
+                • <Text className="font-semibold">{duty.code}</Text> — {duty.name}
+              </Text>
+            ))}
+          </View>
+        )}
+      </QueryView>
+      <View className="flex-row flex-wrap gap-3">
+        <View className="min-w-[100px] flex-1">
+          <TextField label="Kod" value={code} onChangeText={setCode} placeholder="C" autoCapitalize="characters" maxLength={10} />
+        </View>
+        <View className="min-w-[180px] flex-[2]">
+          <TextField label="Ad" value={name} onChangeText={setName} placeholder="Kamera izleme" maxLength={100} />
+        </View>
+      </View>
+      {formError ? <Notice tone="danger">{formError}</Notice> : null}
+      <Button label="Görev ekle" icon="add-circle-outline" variant="secondary" loading={create.isPending} onPress={handleAdd} />
+    </Card>
+  );
+}
