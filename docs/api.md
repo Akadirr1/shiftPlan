@@ -519,7 +519,7 @@ Cevap 200: `{ "version": 5, "remainingOpen": 0 }`. `remainingOpen` o görevde ka
 }
 ```
 
-`issues` elemanı: `{ "employeeCode": "G003", "code": "ON_LEAVE", "message": "24 Aralık için onaylı izni var." }`. `issues` doluysa `canApprove` `false` olur.
+`issues` elemanı: `{ "employeeCode": "G003", "code": "ON_LEAVE", "message": "24 Aralık için onaylı izni var." }`. `issues` doluysa `canApprove` `false` olur. Engel nedenlerine ek olarak takasta `NOT_ASSIGNED` (kişi güncel planda o vardiyada değil) ve `INACTIVE_EMPLOYEE` (çalışan pasif) gelebilir. Karara bağlanmış talepte 409 `ALREADY_DECIDED`.
 
 ### POST /api/requests/{id}/approve, POST /api/requests/{id}/reject
 
@@ -537,7 +537,7 @@ Cevap 200: `{ "version": 5, "remainingOpen": 0 }`. `remainingOpen` o görevde ka
 }
 ```
 
-`reject` aynı gövdeyi `status: "Rejected"` ve boş listelerle döner. Boş gerekçe 400. Talep karara bağlanmışsa 409 `ALREADY_DECIDED`. Plan artık uygun değilse 409 `RULE_VIOLATION`.
+`reject` aynı gövdeyi `status: "Rejected"` ve boş listelerle döner. Boş gerekçe 400. Talep karara bağlanmışsa 409 `ALREADY_DECIDED`. Plan artık uygun değilse 409 `RULE_VIOLATION` ve `reasons`. Talep veya plan bu sırada değiştiyse 409 `STALE_VERSION`.
 
 ### GET /api/absences?status=Reported
 
