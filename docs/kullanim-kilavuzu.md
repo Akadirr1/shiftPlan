@@ -136,7 +136,7 @@ Sorun varsa (görevli artık o vardiyada değil, saat sınırı aşılıyor gibi
 
 - **Dönem başlangıcı ve bitişi:** bitiş günü döneme dahil değildir.
 - **Haftalık hedef:** dönem hedefi "tam hafta sayısı × haftalık hedef" olarak hesaplanır ve kaydedince yazılır (4 hafta × 45 saat = 180 saat).
-- **Haftalık üst sınır:** atamayı engeller. Sınır 48 ise 48 saat kabul edilir, 49 engellenir. Boş bırakılırsa sınır yoktur.
+- **Haftalık üst sınır:** atamayı engeller. Sınır 48 ise 48 saat kabul edilir, 49 engellenir. Boş bırakılırsa sınır yoktur. Haftalık hedef üst sınırdan büyük girilemez.
 - **Görevler:** kod ve ad yazıp **Görev ekle** ile yeni görev tanımlanır.
 
 ## Sık görülen uyarılar
