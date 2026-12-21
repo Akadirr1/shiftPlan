@@ -12,6 +12,8 @@ Kocaeli Üniversitesi Yazılım Mühendisliği, Yazılım Tasarım Örüntüleri
 | Yol haritası, mimari ve iş bölümü | [docs/yol-haritasi.md](docs/yol-haritasi.md) |
 | Teknolojileri neden seçtik | [docs/teknoloji-kararlari.md](docs/teknoloji-kararlari.md) |
 | API sözleşmesi | [docs/api.md](docs/api.md) |
+| Kullanım kılavuzu | [docs/kullanim-kilavuzu.md](docs/kullanim-kilavuzu.md) |
+| Use-case diyagramı | [docs/use-case.md](docs/use-case.md) |
 | Ajan ve katkı kuralları | [AGENTS.md](AGENTS.md) |
 
 ## Teknoloji
