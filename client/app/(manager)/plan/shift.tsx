@@ -85,6 +85,19 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
     },
   });
 
+  // Alan değişince önceki doğrulama ve kayıt hatası ekranda kalmasın.
+  function clearErrors() {
+    setErrors({});
+    save.reset();
+  }
+
+  function editField(setter: (value: string) => void) {
+    return (value: string) => {
+      setter(value);
+      clearErrors();
+    };
+  }
+
   // Tür değişince saatler varsayılan değerdeyse öbür türün saatlerine geçer.
   function changeType(next: ShiftType) {
     const previous = PRESETS[shiftType];
@@ -148,7 +161,7 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
         <TextField
           label="Tarih"
           value={date}
-          onChangeText={setDate}
+          onChangeText={editField(setDate)}
           placeholder="GG.AA.YYYY"
           maxLength={10}
           keyboardType="numbers-and-punctuation"
@@ -167,10 +180,10 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
         </View>
         <View className="flex-row flex-wrap gap-3">
           <View className="min-w-[120px] flex-1">
-            <TextField label="Başlangıç" value={startTime} onChangeText={setStartTime} placeholder="SS:DD" maxLength={5} error={errors.start} />
+            <TextField label="Başlangıç" value={startTime} onChangeText={editField(setStartTime)} placeholder="SS:DD" maxLength={5} error={errors.start} />
           </View>
           <View className="min-w-[120px] flex-1">
-            <TextField label="Bitiş" value={endTime} onChangeText={setEndTime} placeholder="SS:DD" maxLength={5} error={errors.end ?? serverFields.end} />
+            <TextField label="Bitiş" value={endTime} onChangeText={editField(setEndTime)} placeholder="SS:DD" maxLength={5} error={errors.end ?? serverFields.end} />
           </View>
         </View>
         {preview ? <Text className="text-sm text-ink-700">Vardiya: {preview}</Text> : null}
@@ -185,7 +198,10 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
               <TextField
                 label={`${duty.code} · ${duty.name}`}
                 value={required[duty.code] ?? ''}
-                onChangeText={(text) => setRequired((current) => ({ ...current, [duty.code]: text }))}
+                onChangeText={(text) => {
+                  setRequired((current) => ({ ...current, [duty.code]: text }));
+                  clearErrors();
+                }}
                 keyboardType="number-pad"
                 maxLength={2}
               />

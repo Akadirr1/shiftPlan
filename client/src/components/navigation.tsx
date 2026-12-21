@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Pressable, Text, View, type ColorValue } from 'react-native';
+import type { NativeStackHeaderProps } from 'expo-router';
+import { Platform, Pressable, Text, View, type ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { useWide } from '@/lib/useWide';
@@ -13,7 +15,7 @@ function SignOutButton() {
   const { user, signOut } = useAuth();
   const [confirming, setConfirming] = useState(false);
   return (
-    <View className="mr-3 flex-row items-center gap-3">
+    <View className="flex-row items-center gap-3">
       {user ? (
         <Text className="hidden text-sm text-ink-500 sm:flex" numberOfLines={1}>
           {user.fullName} · {user.code}
@@ -23,10 +25,11 @@ function SignOutButton() {
         accessibilityRole="button"
         accessibilityLabel="Çıkış yap"
         onPress={() => setConfirming(true)}
-        className="flex-row items-center gap-1 rounded-lg px-2 py-1 active:bg-ink-100"
+        hitSlop={8}
+        className="min-h-[44px] flex-row items-center gap-1 rounded-lg border border-ink-300 px-3 active:bg-ink-100"
       >
         <Ionicons name="log-out-outline" size={20} color="#3f3f46" />
-        <Text className="text-sm font-medium text-ink-700">Çıkış</Text>
+        <Text className="text-sm font-semibold text-ink-700">Çıkış</Text>
       </Pressable>
       <ConfirmDialog
         visible={confirming}
@@ -43,24 +46,65 @@ function SignOutButton() {
   );
 }
 
+// Başlık iOS'un kendi çubuğuyla değil bu bileşenle çizilir. iOS çubuğunun içine konan düğme ve
+// onay penceresi telefonda güvenilir çalışmadığı için (dokunma ve pencere açılmama sorunu).
+function AppHeader({ navigation, options, route, back }: NativeStackHeaderProps) {
+  const insets = useSafeAreaInsets();
+  const title = typeof options.title === 'string' ? options.title : route.name;
+  // Alt sayfa adresle doğrudan açıldıysa geçmiş yoktur; o zaman geri, sekmenin ana sayfasına götürür.
+  const showBack = back !== undefined || route.name !== 'index';
+
+  function goBack() {
+    // canGoBack burada kullanılmaz: önceki sekmeye taşar. back yalnızca bu yığında önceki sayfa varsa gelir.
+    if (back) {
+      navigation.goBack();
+    } else {
+      navigation.replace('index');
+    }
+  }
+  return (
+    <View style={{ paddingTop: insets.top }} className="border-b border-ink-200 bg-white">
+      <View className="min-h-[56px] flex-row items-center gap-2 px-3">
+        {showBack ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Geri"
+            onPress={goBack}
+            hitSlop={8}
+            className="h-11 w-11 items-center justify-center rounded-lg active:bg-ink-100"
+          >
+            <Ionicons name="chevron-back" size={26} color="#18181b" />
+          </Pressable>
+        ) : null}
+        <Text className={`flex-1 text-xl font-bold text-ink-900 ${showBack ? '' : 'pl-1'}`} numberOfLines={1}>
+          {title}
+        </Text>
+        <SignOutButton />
+      </View>
+    </View>
+  );
+}
+
 export const stackScreenOptions = {
-  headerRight: () => <SignOutButton />,
-  headerTintColor: '#18181b',
-  headerTitleStyle: { fontWeight: '700' as const },
+  header: (props: NativeStackHeaderProps) => <AppHeader {...props} />,
   contentStyle: { backgroundColor: '#f4f4f5' },
 };
 
 // Telefonda sekmeler altta, geniş ekranda (tarayıcı) solda durur.
+// Tarayıcıda alt güvenli alan olmadığı için sekme yazıları kenara yapışır; biraz boşluk bırakılır.
+const NARROW_WEB_TAB_BAR = Platform.OS === 'web' ? { height: 60, paddingBottom: 8 } : undefined;
+
 export function useTabScreenOptions() {
   const wide = useWide();
   return {
     headerShown: false,
     tabBarActiveTintColor: BRAND_COLOR,
-    tabBarInactiveTintColor: '#71717a',
+    tabBarInactiveTintColor: '#52525b',
     tabBarPosition: wide ? ('left' as const) : ('bottom' as const),
     tabBarVariant: wide ? ('material' as const) : ('uikit' as const),
     tabBarLabelPosition: wide ? ('beside-icon' as const) : ('below-icon' as const),
-    tabBarStyle: wide ? { minWidth: 220, paddingTop: 12 } : undefined,
+    tabBarStyle: wide ? { minWidth: 220, paddingTop: 12 } : NARROW_WEB_TAB_BAR,
+    tabBarLabelStyle: { fontWeight: '600' as const, fontSize: wide ? 15 : 12 },
   };
 }
 

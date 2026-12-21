@@ -96,7 +96,7 @@ function EmployeeRow({ employee }: { employee: Employee }) {
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#a1a1aa" />
+      <Ionicons name="chevron-forward" size={20} color="#71717a" />
     </Pressable>
   );
 }

@@ -1541,12 +1541,14 @@ export function createMockApi(getToken: () => string | null): ShiftPlanApi {
       week.draft = null;
       const before = previous ? store.employeesInPlan(previous) : new Set<number>();
       const after = store.employeesInPlan(published);
+      // Sunucudaki gibi: yeni planda vardiyası olan herkes ve vardiyası planından düşen herkes bildirim alır.
       new Set([...before, ...after]).forEach((employeeId) => {
+        const inNewPlan = after.has(employeeId);
         const changed =
           !previous ||
           JSON.stringify(myShiftsIn(previous, employeeId).map((shift) => shift.shiftKey + shift.duty)) !==
             JSON.stringify(myShiftsIn(published, employeeId).map((shift) => shift.shiftKey + shift.duty));
-        if (changed) {
+        if (inNewPlan || changed) {
           store.notify(employeeId, 'SchedulePublished', `${formatDayMonth(weekStart)} haftasının planı yayımlandı.`);
         }
       });

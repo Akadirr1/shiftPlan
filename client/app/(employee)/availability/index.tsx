@@ -48,6 +48,13 @@ export default function AvailabilityScreen() {
     setSuccess(null);
   }, [weekStart]);
 
+  // Kullanıcı alanı düzeltmeye başlayınca önceki uyarı ekranda kalmasın.
+  function changeForm(next: typeof form) {
+    setForm(next);
+    setFormError(null);
+    setSuccess(null);
+  }
+
   const addMutation = useMutation({
     mutationFn: (range: { start: string; end: string }) => api.addMyAvailability(range),
     onSuccess: (created) => {
@@ -103,8 +110,8 @@ export default function AvailabilityScreen() {
         <Text className="text-sm text-ink-500">
           Yönetici seni yalnızca müsait olduğun saatlerdeki vardiyalara yazabilir. Gece vardiyası için bitişe ertesi günü yaz.
         </Text>
-        <DateTimeFields label="Başlangıç" value={form.start} onChange={(start) => setForm({ ...form, start })} />
-        <DateTimeFields label="Bitiş" value={form.end} onChange={(end) => setForm({ ...form, end })} />
+        <DateTimeFields label="Başlangıç" value={form.start} onChange={(start) => changeForm({ ...form, start })} />
+        <DateTimeFields label="Bitiş" value={form.end} onChange={(end) => changeForm({ ...form, end })} />
         {formError ? <Notice tone="danger" title="Eklenemedi">{formError}</Notice> : null}
         {success ? <Notice tone="success" title="Kaydedildi">{success}</Notice> : null}
         <Button label="Müsaitlik ekle" icon="add-circle-outline" loading={addMutation.isPending} onPress={handleAdd} />
@@ -133,7 +140,7 @@ export default function AvailabilityScreen() {
                     <Text className="text-sm text-ink-700">{formatRange(range.start, range.end)}</Text>
                     <Text className="text-xs text-ink-500">{formatHours(hoursBetween(range.start, range.end))}</Text>
                   </View>
-                  <IconButton icon="trash-outline" accessibilityLabel="Müsaitliği sil" onPress={() => setPendingDelete(range)} />
+                  <IconButton icon="trash-outline" accessibilityLabel={`${formatLongDay(dateKeyOf(range.start))} ${formatRange(range.start, range.end)} müsaitliğini sil`} onPress={() => setPendingDelete(range)} />
                 </Card>
               ))}
           </View>

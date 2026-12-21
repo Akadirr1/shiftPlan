@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Text } from 'react-native';
 
 import { api, errorMessage, isApiError } from '@/api';
-import { DateTimeFields } from '@/components/DateTimeFields';
+import { DateTimeFields, type DateTimeValue } from '@/components/DateTimeFields';
 import { Button, Card, Notice, Screen, SectionTitle } from '@/components/ui';
 import { addDays, compareLocal, todayKey } from '@/lib/dates';
 import { readDateTime, toDateTimeValue } from '@/lib/form';
@@ -31,6 +31,16 @@ export default function LeaveRequestScreen() {
       }
     },
   });
+
+  function changeStart(value: DateTimeValue) {
+    setStart(value);
+    setFormError(null);
+  }
+
+  function changeEnd(value: DateTimeValue) {
+    setEnd(value);
+    setFormError(null);
+  }
 
   function handleSubmit() {
     const startValue = readDateTime(start, 'Başlangıç');
@@ -59,8 +69,8 @@ export default function LeaveRequestScreen() {
           Tam günler için saati 00:00 bırak. Bitiş anı izne dahil değildir: 24 Aralık 00:00 – 25 Aralık 00:00 bir tam gündür.
           Neden veya sağlık bilgisi yazman gerekmez.
         </Text>
-        <DateTimeFields label="Başlangıç" value={start} onChange={setStart} />
-        <DateTimeFields label="Bitiş" value={end} onChange={setEnd} />
+        <DateTimeFields label="Başlangıç" value={start} onChange={changeStart} />
+        <DateTimeFields label="Bitiş" value={end} onChange={changeEnd} />
         {formError ? <Notice tone="danger" title="Gönderilemedi">{formError}</Notice> : null}
         <Button label="İzin talebini gönder" icon="send-outline" loading={mutation.isPending} onPress={handleSubmit} />
       </Card>

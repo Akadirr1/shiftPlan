@@ -141,7 +141,7 @@ export function TextField({
   ...inputProps
 }: TextInputProps & { label: string; error?: string | null; hint?: string }) {
   return (
-    <View className="flex-1 gap-1">
+    <View className="gap-1">
       <Text className="text-sm font-medium text-ink-700">{label}</Text>
       <TextInput
         accessibilityLabel={label}
@@ -218,7 +218,7 @@ export function EmptyState({
 }) {
   return (
     <Card className="items-center gap-2 py-10">
-      <Ionicons name={icon} size={36} color="#71717a" />
+      <Ionicons name={icon} size={36} color="#52525b" />
       <Text className="text-center text-base font-semibold text-ink-900">{title}</Text>
       {description ? <Text className="text-center text-sm text-ink-500">{description}</Text> : null}
       {action ? <View className="mt-2">{action}</View> : null}
@@ -278,7 +278,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       onPress={onPress}
       className={`flex-row items-center gap-1 rounded-full border px-3 py-2 ${selected ? 'border-brand-600 bg-brand-50' : 'border-ink-300 bg-white'}`}
     >
-      <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={16} color={selected ? '#237249' : '#71717a'} />
+      <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={16} color={selected ? '#237249' : '#52525b'} />
       <Text className={`text-sm font-medium ${selected ? 'text-brand-800' : 'text-ink-700'}`}>{label}</Text>
     </Pressable>
   );

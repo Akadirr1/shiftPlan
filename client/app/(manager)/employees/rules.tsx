@@ -45,6 +45,19 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
     onMutate: () => setSaved(null),
   });
 
+  // Alan değişince önceki kaydın sonucu ekranda kalmasın.
+  function clearResult() {
+    setSaved(null);
+    save.reset();
+  }
+
+  function editField(setter: (value: string) => void) {
+    return (value: string) => {
+      setter(value);
+      clearResult();
+    };
+  }
+
   function handleSave() {
     const next: RuleErrors = {};
     const start = parseDateInput(periodStart);
@@ -58,7 +71,13 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
     }
     if (targetHours === null || targetHours < 1 || targetHours > 168) next.weeklyTargetHours = '1 ile 168 arasında tam sayı yaz.';
     if (max.trim() && (maxHours === null || maxHours < 1 || maxHours > 168)) next.weeklyMaxHours = '1 ile 168 arasında tam sayı yaz veya boş bırak.';
+    if (!next.weeklyTargetHours && !next.weeklyMaxHours && targetHours !== null && maxHours !== null && targetHours > maxHours) {
+      next.weeklyTargetHours = 'Hedef, haftalık üst sınırdan büyük olamaz.';
+    }
     setErrors(next);
+    if (Object.keys(next).length > 0) {
+      clearResult();
+    }
     if (Object.keys(next).length > 0 || !start || !end || targetHours === null) {
       return;
     }
@@ -75,13 +94,13 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
       </Text>
       <View className="flex-row flex-wrap gap-3">
         <View className="min-w-[150px] flex-1">
-          <TextField label="Dönem başlangıcı" value={periodStart} onChangeText={setPeriodStart} placeholder="GG.AA.YYYY" maxLength={10} error={errors.periodStart ?? serverFields.periodStart} />
+          <TextField label="Dönem başlangıcı" value={periodStart} onChangeText={editField(setPeriodStart)} placeholder="GG.AA.YYYY" maxLength={10} error={errors.periodStart ?? serverFields.periodStart} />
         </View>
         <View className="min-w-[150px] flex-1">
           <TextField
             label="Dönem bitişi"
             value={periodEnd}
-            onChangeText={setPeriodEnd}
+            onChangeText={editField(setPeriodEnd)}
             placeholder="GG.AA.YYYY"
             maxLength={10}
             error={errors.periodEnd ?? serverFields.periodEnd}
@@ -94,7 +113,7 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
           <TextField
             label="Haftalık hedef (saat)"
             value={target}
-            onChangeText={setTarget}
+            onChangeText={editField(setTarget)}
             keyboardType="number-pad"
             maxLength={3}
             error={errors.weeklyTargetHours ?? serverFields.weeklyTargetHours}
@@ -104,7 +123,7 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
           <TextField
             label="Haftalık üst sınır (saat)"
             value={max}
-            onChangeText={setMax}
+            onChangeText={editField(setMax)}
             keyboardType="number-pad"
             maxLength={3}
             placeholder="Boş: sınır yok"

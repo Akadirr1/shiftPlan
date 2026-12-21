@@ -7,7 +7,7 @@ import { QueryView } from '@/components/QueryView';
 import { ShiftSummary } from '@/components/ShiftSummary';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
 import { Badge, Card, EmptyState, Notice, Screen, SectionTitle } from '@/components/ui';
-import { currentWeekStart, dateKeyOf, formatLongDay, formatTimestamp, hoursBetween, weekDays } from '@/lib/dates';
+import { currentWeekStart, dateKeyOf, formatLongDay, formatRange, formatTimestamp, hoursBetween, weekDays } from '@/lib/dates';
 import { formatHours } from '@/lib/labels';
 
 export default function ScheduleScreen() {
@@ -68,7 +68,7 @@ function WeekView({ schedule }: { schedule: MySchedule }) {
                   tone={change.kind === 'Added' ? 'success' : 'danger'}
                 />
                 <Text className={`text-sm text-amber-900 ${change.kind === 'Removed' ? 'line-through' : ''}`}>
-                  {formatLongDay(dateKeyOf(change.start))}, Görev {change.duty}
+                  {formatLongDay(dateKeyOf(change.start))} {formatRange(change.start, change.end)}, Görev {change.duty}
                 </Text>
               </View>
             ))}

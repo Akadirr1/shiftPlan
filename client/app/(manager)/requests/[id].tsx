@@ -183,6 +183,13 @@ function describeApproval(data: DecisionResult): string {
 }
 
 function PreviewView({ preview }: { preview: RequestPreview }) {
+  // Önizleme yalnızca kod döner; adı çalışan listesinden eklenir.
+  const employees = useQuery({ queryKey: ['employees'], queryFn: () => api.getEmployees() });
+  function describeEmployee(code: string): string {
+    const employee = employees.data?.find((item) => item.code === code);
+    return employee ? `${employee.fullName} (${code})` : code;
+  }
+
   return (
     <View className="gap-3">
       {preview.issues.length > 0 ? (
@@ -190,7 +197,7 @@ function PreviewView({ preview }: { preview: RequestPreview }) {
           <View className="gap-1">
             {preview.issues.map((issue) => (
               <Text key={`${issue.employeeCode}-${issue.code}-${issue.message}`} className="text-sm text-red-800">
-                • {issue.employeeCode}: {issue.message}
+                • {describeEmployee(issue.employeeCode)}: {issue.message}
               </Text>
             ))}
           </View>
@@ -236,7 +243,7 @@ function PreviewView({ preview }: { preview: RequestPreview }) {
           <Text className="text-base font-semibold text-ink-900">Haftalık saat değişimi</Text>
           {preview.hours.map((item) => (
             <Text key={item.employeeCode} className="text-sm text-ink-700">
-              {item.employeeCode}: {formatHours(item.before)} → {formatHours(item.after)}
+              {describeEmployee(item.employeeCode)}: {formatHours(item.before)} → {formatHours(item.after)}
             </Text>
           ))}
         </Card>

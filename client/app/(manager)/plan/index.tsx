@@ -10,7 +10,7 @@ import { PlanDayList } from '@/components/plan/PlanDayList';
 import { PlanSummary } from '@/components/plan/PlanSummary';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
 import { Button, Card, EmptyState, Notice, Screen, Segmented } from '@/components/ui';
-import { currentWeekStart, dateKeyOf, formatLongDay, formatRange } from '@/lib/dates';
+import { currentWeekStart, dateKeyOf, formatLongDay, formatRange, formatTimestamp } from '@/lib/dates';
 import { planHref, planKeys, useDraft, usePublished } from '@/lib/planQueries';
 
 type PlanView = 'draft' | 'published';
@@ -19,6 +19,7 @@ export default function PlanScreen() {
   const queryClient = useQueryClient();
   const [weekStart, setWeekStart] = useState(currentWeekStart);
   const [chosenView, setChosenView] = useState<PlanView | null>(null);
+  const [publishedNotice, setPublishedNotice] = useState<{ version: number; text: string } | null>(null);
   const draft = useDraft(weekStart);
   const published = usePublished(weekStart);
 
@@ -41,6 +42,7 @@ export default function PlanScreen() {
   function changeWeek(next: string) {
     setWeekStart(next);
     setChosenView(null);
+    setPublishedNotice(null);
     createDraft.reset();
   }
 
@@ -63,7 +65,15 @@ export default function PlanScreen() {
         <QueryView query={draft}>
           {(plan) =>
             plan ? (
-              <DraftView plan={plan} onRecreate={() => createDraft.mutate(false)} recreating={createDraft.isPending} />
+              <DraftView
+                plan={plan}
+                onRecreate={() => createDraft.mutate(false)}
+                recreating={createDraft.isPending}
+                onPublished={(notice) => {
+                  setPublishedNotice(notice);
+                  setChosenView('published');
+                }}
+              />
             ) : (
               <Card className="gap-3">
                 <EmptyState
@@ -100,7 +110,7 @@ export default function PlanScreen() {
         <QueryView query={published}>
           {(plan) =>
             plan ? (
-              <PublishedView plan={plan} />
+              <PublishedView plan={plan} notice={publishedNotice} />
             ) : (
               <EmptyState
                 icon="calendar-clear-outline"
@@ -116,7 +126,17 @@ export default function PlanScreen() {
   );
 }
 
-function DraftView({ plan, onRecreate, recreating }: { plan: WeekPlan; onRecreate: () => void; recreating: boolean }) {
+function DraftView({
+  plan,
+  onRecreate,
+  recreating,
+  onPublished,
+}: {
+  plan: WeekPlan;
+  onRecreate: () => void;
+  recreating: boolean;
+  onPublished: (notice: { version: number; text: string }) => void;
+}) {
   const queryClient = useQueryClient();
   const weekStart = plan.weekStart;
   const [shiftToDelete, setShiftToDelete] = useState<PlanShift | null>(null);
@@ -135,6 +155,41 @@ function DraftView({ plan, onRecreate, recreating }: { plan: WeekPlan; onRecreat
       setActionError(errorMessage(error));
     },
   });
+
+  // Eksik varsa önce uyarı gösterilir; onaylanınca acknowledgeGaps ile yayımlanır.
+  const [publishStep, setPublishStep] = useState<'confirm' | 'gaps' | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const publish = useMutation({
+    mutationFn: (acknowledgeGaps: boolean) => api.publish(weekStart, acknowledgeGaps),
+    onSuccess: (result) => {
+      setPublishStep(null);
+      void queryClient.invalidateQueries({ queryKey: planKeys.week(weekStart) });
+      void queryClient.invalidateQueries({ queryKey: ['me'] });
+      onPublished({
+        version: result.version,
+        text: `Sürüm ${result.version} yayımlandı (${formatTimestamp(result.publishedAt)}). Çalışanlar planı ekranında görüyor ve bildirim aldı.`,
+      });
+    },
+    onError: (error) => {
+      if (isApiError(error) && error.code === 'GAPS_NOT_ACKNOWLEDGED') {
+        setPublishStep('gaps');
+        refresh();
+        return;
+      }
+      setPublishStep(null);
+      if (isApiError(error) && error.code === 'STALE_DRAFT') {
+        setPublishError('Bu taslak eski sürüme dayanıyor. Üstteki düğmeyle güncel plandan yeniden oluştur.');
+        refresh();
+        return;
+      }
+      setPublishError(errorMessage(error));
+    },
+  });
+
+  function startPublish() {
+    setPublishError(null);
+    setPublishStep(plan.totalOpen > 0 ? 'gaps' : 'confirm');
+  }
 
   const removeAssignment = useMutation({
     mutationFn: (assignmentId: number) => api.deleteAssignment(assignmentId),
@@ -163,6 +218,7 @@ function DraftView({ plan, onRecreate, recreating }: { plan: WeekPlan; onRecreat
         onPress={() => router.push(planHref('shift', { weekStart }))}
       />
       {actionError ? <Notice tone="danger" title="İşlem yapılamadı">{actionError}</Notice> : null}
+      <PublishBar plan={plan} error={publishError} publishing={publish.isPending} onPublish={startPublish} />
       <PlanDayList
         plan={plan}
         actionsFor={(shift) => ({
@@ -194,20 +250,79 @@ function DraftView({ plan, onRecreate, recreating }: { plan: WeekPlan; onRecreat
         onCancel={() => setShiftToDelete(null)}
         onConfirm={() => shiftToDelete && deleteShift.mutate(shiftToDelete)}
       />
+      <ConfirmDialog
+        visible={publishStep === 'confirm'}
+        title="Plan yayımlansın mı?"
+        message="Yayımlanınca plan çalışanların ekranına düşer ve herkes bildirim alır."
+        confirmLabel="Yayımla"
+        loading={publish.isPending}
+        onCancel={() => setPublishStep(null)}
+        onConfirm={() => publish.mutate(false)}
+      />
+      <ConfirmDialog
+        visible={publishStep === 'gaps'}
+        title="Planda eksik var"
+        message={`Toplam ${plan.totalOpen} kişi eksik. Yine de yayımlarsan eksik yerler açık kalır; sonra yayımlanmış plandan yedek atayabilirsin.`}
+        confirmLabel="Eksiklerle yayımla"
+        destructive
+        loading={publish.isPending}
+        onCancel={() => setPublishStep(null)}
+        onConfirm={() => publish.mutate(true)}
+      />
     </View>
   );
 }
 
-function PublishedView({ plan }: { plan: WeekPlan }) {
+function PublishBar({
+  plan,
+  error,
+  publishing,
+  onPublish,
+}: {
+  plan: WeekPlan;
+  error: string | null;
+  publishing: boolean;
+  onPublish: () => void;
+}) {
+  return (
+    <Card className="gap-3">
+      <Text className="text-sm text-ink-700">
+        {plan.totalOpen > 0
+          ? `Taslakta ${plan.totalOpen} kişi eksik. Yayımlamadan önce uyarı gösterilir.`
+          : 'Taslakta eksik yok. Yayımlamaya hazır.'}
+      </Text>
+      {error ? <Notice tone="danger" title="Yayımlanamadı">{error}</Notice> : null}
+      <Button
+        label="Planı yayımla"
+        icon="paper-plane-outline"
+        loading={publishing}
+        disabled={plan.isStale || plan.shifts.length === 0}
+        onPress={onPublish}
+      />
+      {plan.isStale ? <Text className="text-xs text-amber-900">Eski sürüme dayanan taslak yayımlanamaz.</Text> : null}
+    </Card>
+  );
+}
+
+function PublishedView({ plan, notice }: { plan: WeekPlan; notice: { version: number; text: string } | null }) {
+  const weekStart = plan.weekStart;
   return (
     <View className="gap-4">
+      {notice && notice.version === plan.version ? <Notice tone="success" title="Plan yayımlandı">{notice.text}</Notice> : null}
       <PlanSummary plan={plan} />
       {plan.totalOpen > 0 ? (
         <Notice tone="warning" title="Yayımlanmış planda eksik var">
-          Eksik kalan görevler aşağıda turuncu çerçeveyle işaretli.
+          Eksik yerlerde &quot;Yedek ata&quot; düğmesi var. Atanan yedek planı yeni sürüme geçirir.
         </Notice>
       ) : null}
-      <PlanDayList plan={plan} />
+      <PlanDayList
+        plan={plan}
+        actionsFor={(shift) => ({
+          assignLabel: 'Yedek ata',
+          onAssign: (requirement) =>
+            router.push(planHref('assign', { weekStart, shiftId: shift.id, duty: requirement.duty, mode: 'backup' })),
+        })}
+      />
     </View>
   );
 }
