@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using ShiftPlan.Api.Interfaces;
 
 namespace ShiftPlan.Api.Events;
@@ -16,11 +15,8 @@ public sealed class ScheduleEvents(
         {
             try
             {
-                await observer.OnEventAsync(scheduleEvent, cancellationToken);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
+                // Plan artık kayıtlı. İstemci bağlantıyı kesse bile bildirimler oluşmalı, bu yüzden isteğin iptali aktarılmaz.
+                await observer.OnEventAsync(scheduleEvent, CancellationToken.None);
             }
             catch (Exception exception)
             {
