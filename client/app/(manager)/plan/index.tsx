@@ -1,26 +1,149 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 
-import { api } from '@/api';
+import { api, errorMessage, isApiError, type WeekPlan } from '@/api';
 import { QueryView } from '@/components/QueryView';
-import { Card, Notice, Row, Screen, Title } from '@/components/ui';
+import { PlanDayList } from '@/components/plan/PlanDayList';
+import { PlanSummary } from '@/components/plan/PlanSummary';
+import { WeekSwitcher } from '@/components/WeekSwitcher';
+import { Button, Card, EmptyState, Notice, Screen, Segmented } from '@/components/ui';
+import { currentWeekStart } from '@/lib/dates';
+import { planKeys, useDraft, usePublished } from '@/lib/planQueries';
 
-// Yöneticinin ana sayfası. Haftalık plan ekranı #18 ile gelir.
-export default function ManagerHome() {
-  const me = useQuery({ queryKey: ['me'], queryFn: () => api.getMe() });
+type PlanView = 'draft' | 'published';
+
+export default function PlanScreen() {
+  const queryClient = useQueryClient();
+  const [weekStart, setWeekStart] = useState(currentWeekStart);
+  const [chosenView, setChosenView] = useState<PlanView | null>(null);
+  const draft = useDraft(weekStart);
+  const published = usePublished(weekStart);
+
+  // Seçim yapılmadıysa taslak varsa taslak, yoksa yayımlanan plan açılır.
+  const view: PlanView = chosenView ?? (draft.data ? 'draft' : 'published');
+
+  const createDraft = useMutation({
+    mutationFn: (suggestFromCycle: boolean) => api.createDraft(weekStart, suggestFromCycle),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(planKeys.draft(weekStart), plan);
+      setChosenView('draft');
+    },
+    onError: (error) => {
+      if (isApiError(error) && error.code === 'DRAFT_EXISTS') {
+        void draft.refetch();
+      }
+    },
+  });
+
+  function changeWeek(next: string) {
+    setWeekStart(next);
+    setChosenView(null);
+    createDraft.reset();
+  }
+
   return (
-    <Screen>
-      <QueryView query={me}>
-        {(user) => (
-          <>
-            <Title subtitle="Yönetici hesabıyla giriş yaptın.">Merhaba, {user.fullName}</Title>
-            <Card>
-              <Row label="Kod" value={user.code} />
-              <Row label="Rol" value="Vardiya yöneticisi" />
-            </Card>
-            <Notice tone="brand">Haftalık plan bu sayfada hazırlanacak.</Notice>
-          </>
-        )}
-      </QueryView>
+    <Screen
+      refreshing={draft.isRefetching || published.isRefetching}
+      onRefresh={() => void queryClient.invalidateQueries({ queryKey: planKeys.week(weekStart) })}
+    >
+      <WeekSwitcher weekStart={weekStart} onChange={changeWeek} />
+      <Segmented
+        value={view}
+        onChange={setChosenView}
+        options={[
+          { value: 'draft', label: 'Taslak' },
+          { value: 'published', label: 'Yayımlanan' },
+        ]}
+      />
+
+      {view === 'draft' ? (
+        <QueryView query={draft}>
+          {(plan) =>
+            plan ? (
+              <DraftView plan={plan} onRecreate={() => createDraft.mutate(false)} recreating={createDraft.isPending} />
+            ) : (
+              <Card className="gap-3">
+                <EmptyState
+                  icon="document-outline"
+                  title="Bu hafta için taslak yok"
+                  description="Yayımlanmış plan varsa taslak ondan kopyalanır. Yoksa önceki haftanın vardiyaları atamasız kopyalanır."
+                />
+                {createDraft.isError ? (
+                  <Notice tone="danger" title="Taslak oluşturulamadı">{errorMessage(createDraft.error)}</Notice>
+                ) : null}
+                <Button
+                  label="Döngüye göre önerili taslak oluştur"
+                  icon="sparkles-outline"
+                  loading={createDraft.isPending && createDraft.variables === true}
+                  disabled={createDraft.isPending}
+                  onPress={() => createDraft.mutate(true)}
+                />
+                <Button
+                  label="Boş atamalı taslak oluştur"
+                  icon="document-outline"
+                  variant="secondary"
+                  loading={createDraft.isPending && createDraft.variables === false}
+                  disabled={createDraft.isPending}
+                  onPress={() => createDraft.mutate(false)}
+                />
+                <Text className="text-xs text-ink-500">
+                  Öneri, iki gün çalışma iki gün tatil döngüsüne göre yapılır. Müsaitliği veya döngü başlangıcı olmayan çalışan önerilmez.
+                </Text>
+              </Card>
+            )
+          }
+        </QueryView>
+      ) : (
+        <QueryView query={published}>
+          {(plan) =>
+            plan ? (
+              <PublishedView plan={plan} />
+            ) : (
+              <EmptyState
+                icon="calendar-clear-outline"
+                title="Bu hafta yayımlanmış plan yok"
+                description="Taslak sekmesinden plan hazırlayıp yayımlayabilirsin."
+                action={<Button label="Taslağa git" variant="secondary" onPress={() => setChosenView('draft')} />}
+              />
+            )
+          }
+        </QueryView>
+      )}
     </Screen>
+  );
+}
+
+function DraftView({ plan, onRecreate, recreating }: { plan: WeekPlan; onRecreate: () => void; recreating: boolean }) {
+  return (
+    <View className="gap-4">
+      {plan.isStale ? (
+        <Notice tone="warning" title="Taslak eski sürüme dayanıyor">
+          <View className="gap-2">
+            <Text className="text-sm text-amber-900">
+              Bu taslak hazırlanırken yeni bir sürüm yayımlandı (ör. onaylanan bir izin). Bu haliyle yayımlanamaz. Yeniden
+              oluşturunca taslak güncel plandan kopyalanır, taslaktaki değişikliklerin silinir.
+            </Text>
+            <Button label="Taslağı güncel plandan yeniden oluştur" icon="refresh" compact loading={recreating} onPress={onRecreate} />
+          </View>
+        </Notice>
+      ) : null}
+      <PlanSummary plan={plan} />
+      <PlanDayList plan={plan} />
+    </View>
+  );
+}
+
+function PublishedView({ plan }: { plan: WeekPlan }) {
+  return (
+    <View className="gap-4">
+      <PlanSummary plan={plan} />
+      {plan.totalOpen > 0 ? (
+        <Notice tone="warning" title="Yayımlanmış planda eksik var">
+          Eksik kalan görevler aşağıda turuncu çerçeveyle işaretli.
+        </Notice>
+      ) : null}
+      <PlanDayList plan={plan} />
+    </View>
   );
 }
