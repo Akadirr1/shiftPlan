@@ -11,6 +11,7 @@ public sealed class ScheduleService(
     IDutyRepository dutyRepository,
     ICoverageCalculator coverageCalculator,
     IAssignmentValidator assignmentValidator,
+    ICycleDraftSuggester cycleDraftSuggester,
     IScheduleEvents scheduleEvents,
     ICurrentUser currentUser) : IScheduleService
 {
@@ -52,7 +53,11 @@ public sealed class ScheduleService(
             ScheduleVersionCopy.CopyShifts(published, newDraft);
         }
 
-        // suggestFromCycle alanının döngü önerisi #10 kapsamında uygulanacak.
+        if (request.SuggestFromCycle)
+        {
+            await cycleDraftSuggester.FillAsync(newDraft, cancellationToken);
+        }
+
         scheduleRepository.Add(newDraft);
         await scheduleRepository.SaveChangesAsync(cancellationToken);
         return ToScheduleDto(newDraft, false);
