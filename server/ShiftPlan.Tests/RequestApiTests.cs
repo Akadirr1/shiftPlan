@@ -314,7 +314,7 @@ public sealed class RequestApiTests : IClassFixture<AuthWebApplicationFactory>
             first => Assert.Equal((id, employee, RequestStatus.Approved),
                 (Assert.IsType<RequestDecided>(first).RequestId, ((RequestDecided)first).UserId, ((RequestDecided)first).Status)),
             second => Assert.Equal((week, 2),
-                (Assert.IsType<SchedulePublished>(second).WeekStart, ((SchedulePublished)second).Version)));
+                (Assert.IsType<ScheduleRevised>(second).WeekStart, ((ScheduleRevised)second).Version)));
         Assert.Equal(2, await LatestVersionAsync(week));
     }
 

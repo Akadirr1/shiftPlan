@@ -50,13 +50,29 @@ public sealed class ScheduleEventsTests
         await scheduleEvents.PublishAsync(SampleEvent);
     }
 
+    [Fact]
+    public async Task PublishAsync_RequestCancelledAfterSave_StillDeliversEvent()
+    {
+        var observer = new RecordingObserver();
+        var scheduleEvents = new ScheduleEvents([observer], NullLogger<ScheduleEvents>.Instance);
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        await scheduleEvents.PublishAsync(SampleEvent, cancellation.Token);
+
+        Assert.Equal(SampleEvent, Assert.Single(observer.ReceivedEvents));
+        Assert.False(observer.LastToken.IsCancellationRequested);
+    }
+
     private sealed class RecordingObserver : IScheduleObserver
     {
         public List<ScheduleEvent> ReceivedEvents { get; } = [];
+        public CancellationToken LastToken { get; private set; }
 
         public Task OnEventAsync(ScheduleEvent scheduleEvent, CancellationToken cancellationToken = default)
         {
             ReceivedEvents.Add(scheduleEvent);
+            LastToken = cancellationToken;
             return Task.CompletedTask;
         }
     }

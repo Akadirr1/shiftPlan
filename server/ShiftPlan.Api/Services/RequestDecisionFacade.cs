@@ -171,7 +171,7 @@ public sealed class RequestDecisionFacade(
         foreach (var revision in revisions)
         {
             await scheduleEvents.PublishAsync(
-                new SchedulePublished(revision.WeekStart, revision.Version!.Value, revision.PublishedAt!.Value), cancellationToken);
+                new ScheduleRevised(revision.WeekStart, revision.Version!.Value, revision.PublishedAt!.Value), cancellationToken);
         }
     }
 

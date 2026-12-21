@@ -43,7 +43,7 @@ Frontend ve backend bu dosyaya göre aynı anda yazılır. Değişiklik gerekiyo
 | 409 | Kural engeli veya güncel olmayan kayıt | Aşağıda, ilgili uçta |
 | 500 | Beklenmeyen hata | `INTERNAL` |
 
-Engel nedenleri (`reasons[].code`): `OVERLAP`, `NOT_AVAILABLE`, `NO_AVAILABILITY_RECORD`, `MISSING_SKILL`, `ON_LEAVE`, `WEEKLY_LIMIT`.
+Engel nedenleri (`reasons[].code`): `OVERLAP`, `NOT_AVAILABLE`, `NO_AVAILABILITY_RECORD`, `MISSING_SKILL`, `ON_LEAVE`, `WEEKLY_LIMIT`, `ABSENT` (o saatlerde doğrulanmış devamsızlığı var).
 
 ---
 
@@ -230,7 +230,7 @@ Aynı vardiya için ikinci bildirim 409 `DUPLICATE_REQUEST`.
 ]
 ```
 
-`kind`: `SchedulePublished`, `RequestDecided`, `AbsenceVerified`. İstemci listeyi 30 saniyede bir yeniler.
+`kind`: `SchedulePublished`, `RequestDecided`, `AbsenceVerified`. Yayımlanmış plan bir kararla değişince vardiyası değişen çalışana da `SchedulePublished` gelir. İstemci listeyi 30 saniyede bir yeniler.
 
 ### POST /api/me/notifications/{id}/read — giriş yapmış kullanıcı
 
@@ -567,4 +567,4 @@ Cevap 200: `{ "version": 5, "remainingOpen": 0 }`. `remainingOpen` o görevde ka
 { "version": 1 }
 ```
 
-Cevap 200: `{ "status": "Verified", "newVersions": [...], "openShifts": [...] }`. Biçim talep onayıyla aynıdır. İkinci doğrulama 409 `ALREADY_DECIDED`.
+Cevap 200: `{ "status": "Verified", "newVersions": [...], "openShifts": [...] }`. Biçim talep onayıyla aynıdır. İkinci doğrulama 409 `ALREADY_DECIDED`. Bildirim veya plan bu sırada değiştiyse 409 `STALE_VERSION`. Kişi o vardiyadan daha önce çıkmışsa plan değişmez, `newVersions` ve `openShifts` boş gelir.
