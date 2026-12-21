@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { Href } from 'expo-router';
 
 import { api, isApiError, type PlanShift, type WeekPlan } from '@/api';
 import { compareLocal, dateKeyOf, weekDays } from './dates';
@@ -52,4 +53,12 @@ export function groupByDay(weekStart: string, shifts: PlanShift[]): PlanDay[] {
 
 export function findShift(plan: WeekPlan | null | undefined, shiftId: number): PlanShift | undefined {
   return plan?.shifts.find((shift) => shift.id === shiftId);
+}
+
+// Plan alt ekranlarına giden adres. Hafta ve vardiya bilgisi sorgu parametresiyle taşınır.
+export function planHref(path: 'shift' | 'assign', params: Record<string, string | number>): Href {
+  const query = Object.entries(params)
+    .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`)
+    .join('&');
+  return `/(manager)/plan/${path}?${query}` as Href;
 }
