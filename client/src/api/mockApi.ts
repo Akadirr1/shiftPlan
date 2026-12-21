@@ -474,12 +474,12 @@ function createStore() {
     version: 2,
     requestType: 'Leave',
     status: 'Rejected',
-    createdAt: '2026-12-15T10:02:00Z',
+    createdAt: `${addDays(lastWeek, 1)}T10:02:00Z`,
     employeeId: deniz.id,
     start: `${addDays(lastWeek, 3)}T00:00:00`,
     end: `${addDays(lastWeek, 4)}T00:00:00`,
     swap: null,
-    decision: { decidedAt: '2026-12-15T11:30:00Z', reason: 'O gün yedek bulunamadı.', decidedBy: 'Y001' },
+    decision: { decidedAt: `${addDays(lastWeek, 1)}T11:30:00Z`, reason: 'O gün yedek bulunamadı.', decidedBy: 'Y001' },
   });
 
   if (denizShift) {
@@ -546,6 +546,7 @@ function createStore() {
   notifications.forEach((notification) => {
     if (notification.kind === 'RequestDecided') {
       notification.isRead = true;
+      notification.createdAt = `${addDays(lastWeek, 1)}T11:30:00Z`;
     }
   });
 
