@@ -234,6 +234,7 @@ public class AssignmentValidatorTests
         var services = new ServiceCollection();
 
         services.AddPlanning();
+        services.AddEmployees();
 
         var ruleRegistrations = services.Where(service => service.ServiceType == typeof(IAssignmentRule)).ToArray();
         Assert.Equal(new[]
@@ -248,8 +249,8 @@ public class AssignmentValidatorTests
         Assert.Equal(typeof(AssignmentValidator), validator.ImplementationType);
         Assert.Equal(ServiceLifetime.Scoped, validator.Lifetime);
         var reader = Assert.Single(services, service => service.ServiceType == typeof(IEmployeeAvailabilityReader));
-        Assert.Equal(typeof(TemporaryEmployeeAvailabilityReader), reader.ImplementationType);
-        Assert.Equal(ServiceLifetime.Singleton, reader.Lifetime);
+        Assert.Equal(typeof(EmployeeAvailabilityReader), reader.ImplementationType);
+        Assert.Equal(ServiceLifetime.Scoped, reader.Lifetime);
         Assert.DoesNotContain(services, service => service.ServiceType == typeof(AssignmentValidator));
     }
 

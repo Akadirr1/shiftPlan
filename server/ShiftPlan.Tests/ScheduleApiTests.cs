@@ -293,8 +293,8 @@ public sealed class ScheduleApiTests : IClassFixture<AuthWebApplicationFactory>,
         var error = await ErrorAsync(await defaultClient.SendAsync(request), HttpStatusCode.Conflict, "RULE_VIOLATION");
 
         var reasons = error.GetProperty("reasons").EnumerateArray().ToArray();
-        Assert.Contains(reasons, reason => reason.GetProperty("code").GetString() == "NO_AVAILABILITY_RECORD");
-        Assert.Contains(reasons, reason => reason.GetProperty("code").GetString() == "MISSING_SKILL");
+        var reason = Assert.Single(reasons);
+        Assert.Equal("NO_AVAILABILITY_RECORD", reason.GetProperty("code").GetString());
         var draft = await JsonAsync(HttpMethod.Get, $"/api/weeks/{week:yyyy-MM-dd}/draft");
         var requirement = Assert.Single(Assert.Single(draft.GetProperty("shifts").EnumerateArray()).GetProperty("requirements").EnumerateArray());
         Assert.Empty(requirement.GetProperty("assignments").EnumerateArray());

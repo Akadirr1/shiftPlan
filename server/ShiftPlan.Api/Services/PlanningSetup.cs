@@ -21,8 +21,6 @@ public static class PlanningSetup
         services.AddScoped<IScheduleRevisionService, ScheduleRevisionService>();
         services.AddSingleton<ICoverageCalculator, CoverageCalculator>();
         services.AddScoped<IScheduleEvents, ScheduleEvents>();
-        // Geçici müsaitlik okuyucusu #7 tamamlanınca değiştirilecek.
-        services.AddSingleton<IEmployeeAvailabilityReader, TemporaryEmployeeAvailabilityReader>();
         services.AddScoped<IAssignmentValidator, AssignmentValidator>();
         services.AddSingleton<IAssignmentRule, OverlapRule>();
         services.AddSingleton<IAssignmentRule, AvailabilityRule>();

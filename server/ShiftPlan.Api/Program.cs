@@ -21,6 +21,7 @@ builder.Services.AddControllers()
     .AddErrorResponses();
 builder.Services.AddAuth(builder.Configuration);
 builder.Services.AddPlanning();
+builder.Services.AddEmployees();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
