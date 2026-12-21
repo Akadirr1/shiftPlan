@@ -20,6 +20,7 @@ function EmployeeTabs() {
       <Tabs.Screen name="schedule" options={{ title: 'Vardiyalarım', tabBarIcon: tabIcon('calendar-outline') }} />
       <Tabs.Screen name="availability" options={{ title: 'Müsaitlik', tabBarIcon: tabIcon('time-outline') }} />
       <Tabs.Screen name="requests" options={{ title: 'Taleplerim', tabBarIcon: tabIcon('document-text-outline') }} />
+      <Tabs.Screen name="swap" options={{ title: 'Takas', tabBarIcon: tabIcon('swap-horizontal-outline') }} />
       <Tabs.Screen
         name="notifications"
         options={{
