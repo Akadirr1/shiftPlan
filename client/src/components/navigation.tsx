@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import type { NativeStackHeaderProps } from 'expo-router';
-import { Pressable, Text, View, type ColorValue } from 'react-native';
+import { Platform, Pressable, Text, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthProvider';
@@ -91,6 +91,9 @@ export const stackScreenOptions = {
 };
 
 // Telefonda sekmeler altta, geniş ekranda (tarayıcı) solda durur.
+// Tarayıcıda alt güvenli alan olmadığı için sekme yazıları kenara yapışır; biraz boşluk bırakılır.
+const NARROW_WEB_TAB_BAR = Platform.OS === 'web' ? { height: 60, paddingBottom: 8 } : undefined;
+
 export function useTabScreenOptions() {
   const wide = useWide();
   return {
@@ -100,8 +103,8 @@ export function useTabScreenOptions() {
     tabBarPosition: wide ? ('left' as const) : ('bottom' as const),
     tabBarVariant: wide ? ('material' as const) : ('uikit' as const),
     tabBarLabelPosition: wide ? ('beside-icon' as const) : ('below-icon' as const),
-    tabBarStyle: wide ? { minWidth: 220, paddingTop: 12 } : undefined,
-    tabBarLabelStyle: { fontWeight: '600' as const },
+    tabBarStyle: wide ? { minWidth: 220, paddingTop: 12 } : NARROW_WEB_TAB_BAR,
+    tabBarLabelStyle: { fontWeight: '600' as const, fontSize: wide ? 15 : 12 },
   };
 }
 

@@ -141,7 +141,7 @@ export function TextField({
   ...inputProps
 }: TextInputProps & { label: string; error?: string | null; hint?: string }) {
   return (
-    <View className="flex-1 gap-1">
+    <View className="gap-1">
       <Text className="text-sm font-medium text-ink-700">{label}</Text>
       <TextInput
         accessibilityLabel={label}
