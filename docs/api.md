@@ -357,7 +357,7 @@ Taslak yoksa 404. `isStale`, taslak oluşturulduktan sonra yeni bir sürüm yay�
 { "suggestFromCycle": true }
 ```
 
-Yayımlanmış sürüm varsa ondan, yoksa boş taslak oluşturur. `suggestFromCycle` çalışanların iki gün çalışma, iki gün tatil döngüsüne göre atama önerir. Cevap 201: GET taslak gövdesi. Güncel bir taslak zaten varsa 409 `DRAFT_EXISTS`. Eski sürümden türeyen taslak yenisiyle değiştirilir.
+Yayımlanmış sürüm varsa ondan, yoksa boş taslak oluşturur. `suggestFromCycle` çalışanların iki gün çalışma, iki gün tatil döngüsüne göre atama önerir. Haftanın ilk taslağıysa vardiyalar önce bir önceki haftanın yayımlanmış planından atamasız kopyalanır, o da yoksa taslak boş kalır. Müsaitliği girilmemiş veya döngü başlangıcı seçilmemiş çalışan önerilmez. Cevap 201: GET taslak gövdesi. Güncel bir taslak zaten varsa 409 `DRAFT_EXISTS`. Eski sürümden türeyen taslak yenisiyle değiştirilir.
 
 ### POST /api/weeks/{weekStart}/shifts
 
@@ -438,7 +438,7 @@ Cevap 204. Yalnızca taslakta çalışır.
 }
 ```
 
-`position`: çalışma bloğunun önü `Before`, sonu `After`. Uygun gün yoksa `suggestions` boş gelir. Seçilen öneri normal atama ucuyla kaydedilir.
+`position`: çalışma bloğunun önü `Before`, sonu `After`. Uygun gün yoksa `suggestions` boş gelir. Haftanın taslağı yoksa da boş gelir, saatler son yayımlanan plana göre hesaplanır. En uygun öneri üsttedir. Seçilen öneri normal atama ucuyla kaydedilir.
 
 ### POST /api/weeks/{weekStart}/publish
 
