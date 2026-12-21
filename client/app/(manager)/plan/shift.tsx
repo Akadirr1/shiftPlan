@@ -44,7 +44,7 @@ export default function ShiftFormScreen() {
   if (shiftId !== null && !shift) {
     return (
       <Screen>
-        <EmptyState icon="search-outline" title="Vardiya bulunamadı" description="Taslak değişmiş olabilir. Plana dönüp yenile." />
+        <EmptyState title="Vardiya bulunamadı" description="Taslak değişmiş olabilir. Plana dönüp yenile." />
       </Screen>
     );
   }
@@ -216,7 +216,6 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
       {save.isError ? <Notice tone="danger" title="Kaydedilemedi">{errorMessage(save.error)}</Notice> : null}
       <Button
         label={shift ? 'Değişiklikleri kaydet' : 'Vardiyayı ekle'}
-        icon="save-outline"
         loading={save.isPending}
         onPress={() => {
           const body = buildBody();

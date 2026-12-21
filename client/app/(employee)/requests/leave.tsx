@@ -72,7 +72,7 @@ export default function LeaveRequestScreen() {
         <DateTimeFields label="Başlangıç" value={start} onChange={changeStart} />
         <DateTimeFields label="Bitiş" value={end} onChange={changeEnd} />
         {formError ? <Notice tone="danger" title="Gönderilemedi">{formError}</Notice> : null}
-        <Button label="İzin talebini gönder" icon="send-outline" loading={mutation.isPending} onPress={handleSubmit} />
+        <Button label="İzin talebini gönder" loading={mutation.isPending} onPress={handleSubmit} />
       </Card>
       <Notice tone="neutral">Talep "Beklemede" olarak açılır. Yönetici karar verene kadar planındaki vardiyaların değişmez.</Notice>
     </Screen>

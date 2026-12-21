@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { api, type Employee } from '@/api';
 import { QueryView } from '@/components/QueryView';
-import { Badge, Button, Card, EmptyState, Row, Screen, SectionTitle } from '@/components/ui';
+import { Avatar, Badge, Button, Card, EmptyState, Panel, Row, Screen, SectionTitle } from '@/components/ui';
 import { formatShortDate } from '@/lib/dates';
 import { periodTargetText } from '@/lib/rules';
 
@@ -26,7 +26,6 @@ export default function EmployeesScreen() {
           right={
             <Button
               label="Düzenle"
-              icon="create-outline"
               variant="secondary"
               compact
               onPress={() => router.push('/(manager)/employees/rules' as Href)}
@@ -48,7 +47,7 @@ export default function EmployeesScreen() {
       </Card>
 
       <SectionTitle
-        right={<Button label="Yeni çalışan" icon="person-add-outline" compact onPress={() => router.push('/(manager)/employees/new' as Href)} />}
+        right={<Button label="Yeni çalışan" compact onPress={() => router.push('/(manager)/employees/new' as Href)} />}
       >
         Çalışanlar
       </SectionTitle>
@@ -56,14 +55,14 @@ export default function EmployeesScreen() {
       <QueryView
         query={employees}
         isEmpty={(list) => list.length === 0}
-        empty={<EmptyState icon="people-outline" title="Henüz çalışan yok" />}
+        empty={<EmptyState title="Henüz çalışan yok" />}
       >
         {(list) => (
-          <View className="gap-2">
+          <Panel>
             {list.map((employee) => (
               <EmployeeRow key={employee.id} employee={employee} />
             ))}
-          </View>
+          </Panel>
         )}
       </QueryView>
     </Screen>
@@ -76,27 +75,25 @@ function EmployeeRow({ employee }: { employee: Employee }) {
       accessibilityRole="button"
       accessibilityLabel={`${employee.fullName}, ${employee.code}. Düzenle`}
       onPress={() => router.push(`/(manager)/employees/${employee.id}` as Href)}
-      className={`flex-row items-center gap-3 rounded-xl border border-ink-200 p-4 active:bg-ink-100 ${employee.isActive ? 'bg-white' : 'bg-ink-100'}`}
+      className="flex-row items-center gap-3 px-4 py-3 active:bg-ink-50"
     >
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-100">
-        <Text className="font-bold text-brand-800">{employee.code.slice(0, 4)}</Text>
-      </View>
-      <View className="flex-1 gap-1">
-        <Text className={`text-base font-semibold ${employee.isActive ? 'text-ink-900' : 'text-ink-500'}`}>{employee.fullName}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          <Badge label={employee.role === 'Manager' ? 'Yönetici' : 'Görevli'} />
-          {!employee.isActive ? <Badge label="Pasif" tone="danger" /> : null}
-          {employee.role === 'Employee' ? (
-            <Badge label={employee.duties.length > 0 ? `Görev: ${employee.duties.join(', ')}` : 'Görev yok'} tone={employee.duties.length > 0 ? 'success' : 'warning'} />
-          ) : null}
-        </View>
+      <Avatar fullName={employee.fullName} code={employee.code} />
+      <View className="flex-1 gap-0.5">
+        <Text className={`text-base font-semibold ${employee.isActive ? 'text-ink-900' : 'text-ink-500'}`}>
+          {employee.fullName} <Text className="font-normal text-ink-500">{employee.code}</Text>
+        </Text>
+        <Text className="text-sm text-ink-700">
+          {employee.role === 'Manager' ? 'Yönetici' : 'Görevli'}
+          {employee.role === 'Employee' ? ` · ${employee.duties.length > 0 ? `Görev ${employee.duties.join(', ')}` : 'Görev yok'}` : ''}
+        </Text>
+        {!employee.isActive ? <Badge label="Pasif" tone="danger" /> : null}
         {employee.role === 'Employee' ? (
-          <Text className="text-xs text-ink-500">
+          <Text className="text-sm text-ink-500">
             {employee.cycleStart ? `Döngü başlangıcı: ${formatShortDate(employee.cycleStart)}` : 'Döngü başlangıcı seçilmedi'}
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={20} color="#71717a" />
+      <Ionicons name="chevron-forward" size={20} color="#a1a1aa" />
     </Pressable>
   );
 }

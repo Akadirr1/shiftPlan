@@ -127,7 +127,6 @@ export default function SwapScreen() {
         isEmpty={(data) => data.shifts.length === 0}
         empty={
           <EmptyState
-            icon="calendar-clear-outline"
             title={schedule.data?.version === null ? 'Bu hafta yayımlanmış plan yok' : 'Bu hafta vardiyan yok'}
             description="Yalnızca yayımlanmış plandaki kendi vardiyaların için işlem yapılabilir."
           />
@@ -155,7 +154,7 @@ export default function SwapScreen() {
           <QueryView
             query={options}
             isEmpty={(list) => list.length === 0}
-            empty={<EmptyState icon="people-outline" title="Takas edilebilecek vardiya yok" description="Bu haftada başka çalışanın vardiyası bulunamadı." />}
+            empty={<EmptyState title="Takas edilebilecek vardiya yok" description="Bu haftada başka çalışanın vardiyası bulunamadı." />}
           >
             {(list) => (
               <View className="gap-2">
@@ -196,7 +195,6 @@ export default function SwapScreen() {
             {resultNotice}
             <Button
               label="Takas talebini gönder"
-              icon="swap-horizontal"
               disabled={!selectedOption}
               loading={swapMutation.isPending}
               onPress={() => selectedOption && swapMutation.mutate(selectedOption)}
@@ -211,7 +209,7 @@ export default function SwapScreen() {
           <SectionTitle>2. Bildir</SectionTitle>
           <ShiftSummary start={myShift.start} end={myShift.end} shiftType={myShift.shiftType} duty={myShift.duty} showDay />
           {resultNotice}
-          <Button label="Bu vardiyaya gelemeyeceğimi bildir" icon="alert-circle-outline" variant="danger" onPress={() => setConfirmAbsence(true)} />
+          <Button label="Bu vardiyaya gelemeyeceğimi bildir" variant="danger" onPress={() => setConfirmAbsence(true)} />
         </Card>
       ) : null}
 

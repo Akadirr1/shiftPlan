@@ -114,7 +114,7 @@ export default function AvailabilityScreen() {
         <DateTimeFields label="Bitiş" value={form.end} onChange={(end) => changeForm({ ...form, end })} />
         {formError ? <Notice tone="danger" title="Eklenemedi">{formError}</Notice> : null}
         {success ? <Notice tone="success" title="Kaydedildi">{success}</Notice> : null}
-        <Button label="Müsaitlik ekle" icon="add-circle-outline" loading={addMutation.isPending} onPress={handleAdd} />
+        <Button label="Müsaitlik ekle" loading={addMutation.isPending} onPress={handleAdd} />
       </Card>
 
       <SectionTitle>Bu haftaki müsaitliğin</SectionTitle>
@@ -123,7 +123,6 @@ export default function AvailabilityScreen() {
         isEmpty={(ranges) => ranges.length === 0}
         empty={
           <EmptyState
-            icon="time-outline"
             title="Bu hafta için müsaitlik girmedin"
             description="Müsaitlik girilmezse yönetici seni bu haftanın vardiyalarına atayamaz."
           />

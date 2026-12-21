@@ -1,7 +1,6 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { errorMessage, isApiError, usesMockData } from '@/api';
 import { useAuth } from '@/auth/AuthProvider';
@@ -9,6 +8,7 @@ import { Button, Card, Notice, TextField } from '@/components/ui';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
+  const insets = useSafeAreaInsets();
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ code?: string; password?: string }>({});
@@ -40,19 +40,25 @@ export default function LoginScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-ink-100">
+    <View className="flex-1 bg-ink-100">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-        <ScrollView contentContainerClassName="flex-grow items-center justify-center p-4" keyboardShouldPersistTaps="handled">
-          <View className="w-full max-w-sm gap-6">
-            <View className="items-center gap-2">
-              <View className="h-14 w-14 items-center justify-center rounded-2xl bg-brand-600">
-                <Ionicons name="shield-checkmark" size={30} color="#ffffff" />
-              </View>
-              <Text className="text-3xl font-bold text-ink-900">ShiftPlan</Text>
-              <Text className="text-center text-sm text-ink-500">Güvenlik ekibi için vardiya planı</Text>
+        <ScrollView
+          contentContainerClassName="flex-grow"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={{ paddingTop: insets.top + 48 }} className="bg-brand-900 px-6 pb-24">
+            <View className="w-full max-w-sm gap-2 self-center">
+              <Text className="text-4xl font-black tracking-tight text-white">
+                Shift<Text className="text-brand-200">Plan</Text>
+              </Text>
+              <Text className="text-base text-brand-100">Güvenlik ekibinin haftalık nöbet çizelgesi</Text>
             </View>
+          </View>
 
-            <Card className="gap-4">
+          <View className="-mt-16 w-full max-w-sm gap-4 self-center px-4">
+            <Card className="gap-4 p-5">
+              <Text className="text-lg font-bold text-ink-900">Hesabına gir</Text>
               <TextField
                 label="Çalışan kodu"
                 value={code}
@@ -77,7 +83,7 @@ export default function LoginScreen() {
                 error={fieldErrors.password}
               />
               {formError ? <Notice tone="danger" title="Giriş yapılamadı">{formError}</Notice> : null}
-              <Button label="Giriş yap" icon="log-in-outline" loading={submitting} onPress={() => void handleSubmit()} />
+              <Button label="Giriş yap" loading={submitting} onPress={() => void handleSubmit()} />
             </Card>
 
             {usesMockData ? (
@@ -88,6 +94,6 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

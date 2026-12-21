@@ -45,7 +45,6 @@ export default function EditEmployeeScreen() {
     return (
       <Screen>
         <EmptyState
-          icon="person-outline"
           title="Çalışan bulunamadı"
           action={<Button label="Listeye dön" variant="secondary" onPress={() => router.replace('/(manager)/employees' as Href)} />}
         />

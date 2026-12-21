@@ -17,7 +17,7 @@ function SignOutButton() {
   return (
     <View className="flex-row items-center gap-3">
       {user ? (
-        <Text className="hidden text-sm text-ink-500 sm:flex" numberOfLines={1}>
+        <Text className="hidden text-sm text-brand-100 sm:flex" numberOfLines={1}>
           {user.fullName} · {user.code}
         </Text>
       ) : null}
@@ -26,10 +26,10 @@ function SignOutButton() {
         accessibilityLabel="Çıkış yap"
         onPress={() => setConfirming(true)}
         hitSlop={8}
-        className="min-h-[44px] flex-row items-center gap-1 rounded-lg border border-ink-300 px-3 active:bg-ink-100"
+        className="min-h-[40px] flex-row items-center gap-1.5 rounded-lg border border-brand-700 px-3 active:bg-brand-800"
       >
-        <Ionicons name="log-out-outline" size={20} color="#3f3f46" />
-        <Text className="text-sm font-semibold text-ink-700">Çıkış</Text>
+        <Ionicons name="log-out-outline" size={18} color="#d2ecdd" />
+        <Text className="text-sm font-semibold text-white">Çıkış</Text>
       </Pressable>
       <ConfirmDialog
         visible={confirming}
@@ -63,20 +63,20 @@ function AppHeader({ navigation, options, route, back }: NativeStackHeaderProps)
     }
   }
   return (
-    <View style={{ paddingTop: insets.top }} className="border-b border-ink-200 bg-white">
-      <View className="min-h-[56px] flex-row items-center gap-2 px-3">
+    <View style={{ paddingTop: insets.top }} className="bg-brand-900">
+      <View className="min-h-[60px] flex-row items-center gap-1 pl-2 pr-3">
         {showBack ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Geri"
             onPress={goBack}
             hitSlop={8}
-            className="h-11 w-11 items-center justify-center rounded-lg active:bg-ink-100"
+            className="h-11 w-11 items-center justify-center rounded-lg active:bg-brand-800"
           >
-            <Ionicons name="chevron-back" size={26} color="#18181b" />
+            <Ionicons name="chevron-back" size={26} color="#ffffff" />
           </Pressable>
         ) : null}
-        <Text className={`flex-1 text-xl font-bold text-ink-900 ${showBack ? '' : 'pl-1'}`} numberOfLines={1}>
+        <Text className={`flex-1 text-xl font-bold text-white ${showBack ? '' : 'pl-2'}`} numberOfLines={1}>
           {title}
         </Text>
         <SignOutButton />
@@ -98,12 +98,14 @@ export function useTabScreenOptions() {
   const wide = useWide();
   return {
     headerShown: false,
-    tabBarActiveTintColor: BRAND_COLOR,
-    tabBarInactiveTintColor: '#52525b',
+    // Geniş ekranda yan menü başlıkla aynı koyu yeşil; telefonda alt çubuk beyaz.
+    tabBarActiveTintColor: wide ? '#ffffff' : BRAND_COLOR,
+    tabBarInactiveTintColor: wide ? '#a6d8bc' : '#52525b',
+    tabBarActiveBackgroundColor: wide ? '#16482e' : undefined,
     tabBarPosition: wide ? ('left' as const) : ('bottom' as const),
     tabBarVariant: wide ? ('material' as const) : ('uikit' as const),
     tabBarLabelPosition: wide ? ('beside-icon' as const) : ('below-icon' as const),
-    tabBarStyle: wide ? { minWidth: 220, paddingTop: 12 } : NARROW_WEB_TAB_BAR,
+    tabBarStyle: wide ? { minWidth: 220, paddingTop: 12, backgroundColor: '#0f3322', borderRightWidth: 0 } : NARROW_WEB_TAB_BAR,
     tabBarLabelStyle: { fontWeight: '600' as const, fontSize: wide ? 15 : 12 },
   };
 }

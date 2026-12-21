@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import { api, errorMessage, isApiError, type Candidate, type PlanShift } from '@/api';
 import { QueryView } from '@/components/QueryView';
 import { ShiftSummary } from '@/components/ShiftSummary';
-import { Badge, Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle } from '@/components/ui';
+import { Avatar, Badge, Button, Card, EmptyState, LoadingState, Notice, Panel, Screen, SectionTitle } from '@/components/ui';
 import { formatHours } from '@/lib/labels';
 import { findShift, planKeys, useDraft, usePublished } from '@/lib/planQueries';
 
@@ -36,7 +36,7 @@ export default function AssignScreen() {
   if (!shift) {
     return (
       <Screen>
-        <EmptyState icon="search-outline" title="Vardiya bulunamadı" description="Plan değişmiş olabilir. Plana dönüp yenile." />
+        <EmptyState title="Vardiya bulunamadı" description="Plan değişmiş olabilir. Plana dönüp yenile." />
       </Screen>
     );
   }
@@ -142,55 +142,65 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
                 Aşağıda her çalışanın neden atanamadığı yazıyor.
               </Notice>
             ) : (
-              data.candidates.map((candidate) => (
-                <Card key={candidate.employeeId} className="gap-2">
-                  <View className="flex-row flex-wrap items-center justify-between gap-2">
-                    <Text className="text-base font-semibold text-ink-900">
-                      {candidate.fullName} · {candidate.employeeCode}
-                    </Text>
-                    <Badge label={`${candidate.nightShifts} gece`} />
+              <Panel>
+                {data.candidates.map((candidate) => (
+                  <View key={candidate.employeeId} className="flex-row items-start gap-3 px-4 py-3">
+                    <Avatar fullName={candidate.fullName} code={candidate.employeeCode} />
+                    <View className="flex-1 gap-0.5">
+                      <Text className="text-base font-semibold text-ink-900">
+                        {candidate.fullName} <Text className="font-normal text-ink-500">{candidate.employeeCode}</Text>
+                      </Text>
+                      <Text className="text-sm text-ink-700">
+                        Dönemde {formatHours(candidate.plannedHours)} / hedef {formatHours(candidate.targetHours)}
+                      </Text>
+                      <Text className="text-sm text-ink-500">
+                        Kalan {formatHours(candidate.remainingHours)} · {candidate.nightShifts} gece vardiyası
+                      </Text>
+                      <View className="mt-2 self-start">
+                        <Button
+                          label={mode === 'backup' ? 'Yedek olarak ata' : 'Ata'}
+                          compact
+                          disabled={assign.isPending || (requirement?.open ?? 0) === 0}
+                          loading={assign.isPending && assign.variables?.employeeId === candidate.employeeId}
+                          onPress={() => {
+                            setFeedback(null);
+                            assign.mutate(candidate);
+                          }}
+                        />
+                      </View>
+                    </View>
                   </View>
-                  <Text className="text-sm text-ink-700">
-                    Dönemde {formatHours(candidate.plannedHours)} / hedef {formatHours(candidate.targetHours)} · kalan{' '}
-                    {formatHours(candidate.remainingHours)}
-                  </Text>
-                  <Button
-                    label={mode === 'backup' ? 'Yedek olarak ata' : 'Ata'}
-                    icon="person-add-outline"
-                    compact
-                    disabled={assign.isPending || (requirement?.open ?? 0) === 0}
-                    loading={assign.isPending && assign.variables?.employeeId === candidate.employeeId}
-                    onPress={() => {
-                      setFeedback(null);
-                      assign.mutate(candidate);
-                    }}
-                  />
-                </Card>
-              ))
+                ))}
+              </Panel>
             )}
 
             {data.excluded.length > 0 ? (
               <>
                 <SectionTitle>Atanamayanlar ({data.excluded.length})</SectionTitle>
-                {data.excluded.map((person) => (
-                  <View
-                    key={person.employeeId}
-                    accessibilityLabel={`${person.fullName} atanamaz: ${person.reasons.map((reason) => reason.message).join(', ')}`}
-                    className="gap-1 rounded-xl border border-ink-200 bg-ink-100 p-3"
-                  >
-                    <View className="flex-row flex-wrap items-center justify-between gap-2">
-                      <Text className="text-base font-semibold text-ink-500">
-                        {person.fullName} · {person.employeeCode}
-                      </Text>
-                      <Badge label="Atanamaz" tone="danger" />
+                <Panel>
+                  {data.excluded.map((person) => (
+                    <View
+                      key={person.employeeId}
+                      accessibilityLabel={`${person.fullName} atanamaz: ${person.reasons.map((reason) => reason.message).join(', ')}`}
+                      className="flex-row gap-3 px-4 py-3"
+                    >
+                      <Avatar fullName={person.fullName} code={person.employeeCode} />
+                      <View className="flex-1 gap-1">
+                        <View className="flex-row flex-wrap items-center justify-between gap-2">
+                          <Text className="text-base font-semibold text-ink-700">
+                            {person.fullName} <Text className="font-normal text-ink-500">{person.employeeCode}</Text>
+                          </Text>
+                          <Badge label="Atanamaz" tone="danger" />
+                        </View>
+                        {person.reasons.map((reason) => (
+                          <Text key={reason.code + reason.message} className="text-sm text-ink-700">
+                            • {reason.message}
+                          </Text>
+                        ))}
+                      </View>
                     </View>
-                    {person.reasons.map((reason) => (
-                      <Text key={reason.code + reason.message} className="text-sm text-ink-700">
-                        • {reason.message}
-                      </Text>
-                    ))}
-                  </View>
-                ))}
+                  ))}
+                </Panel>
               </>
             ) : null}
           </View>

@@ -48,6 +48,7 @@ export default function PlanScreen() {
 
   return (
     <Screen
+      wide
       refreshing={draft.isRefetching || published.isRefetching}
       onRefresh={() => void queryClient.invalidateQueries({ queryKey: planKeys.week(weekStart) })}
     >
@@ -77,7 +78,6 @@ export default function PlanScreen() {
             ) : (
               <Card className="gap-3">
                 <EmptyState
-                  icon="document-outline"
                   title="Bu hafta için taslak yok"
                   description="Yayımlanmış plan varsa taslak ondan kopyalanır. Yoksa önceki haftanın vardiyaları atamasız kopyalanır."
                 />
@@ -86,14 +86,12 @@ export default function PlanScreen() {
                 ) : null}
                 <Button
                   label="Döngüye göre önerili taslak oluştur"
-                  icon="sparkles-outline"
                   loading={createDraft.isPending && createDraft.variables === true}
                   disabled={createDraft.isPending}
                   onPress={() => createDraft.mutate(true)}
                 />
                 <Button
                   label="Öneri olmadan taslak oluştur"
-                  icon="document-outline"
                   variant="secondary"
                   loading={createDraft.isPending && createDraft.variables === false}
                   disabled={createDraft.isPending}
@@ -113,7 +111,6 @@ export default function PlanScreen() {
               <PublishedView plan={plan} notice={publishedNotice} />
             ) : (
               <EmptyState
-                icon="calendar-clear-outline"
                 title="Bu hafta yayımlanmış plan yok"
                 description="Taslak sekmesinden plan hazırlayıp yayımlayabilirsin."
                 action={<Button label="Taslağa git" variant="secondary" onPress={() => setChosenView('draft')} />}
@@ -206,14 +203,13 @@ function DraftView({
               Bu taslak hazırlanırken yeni bir sürüm yayımlandı (ör. onaylanan bir izin). Bu haliyle yayımlanamaz. Yeniden
               oluşturunca taslak güncel plandan kopyalanır, taslaktaki değişikliklerin silinir.
             </Text>
-            <Button label="Taslağı güncel plandan yeniden oluştur" icon="refresh" compact loading={recreating} onPress={onRecreate} />
+            <Button label="Taslağı güncel plandan yeniden oluştur" compact loading={recreating} onPress={onRecreate} />
           </View>
         </Notice>
       ) : null}
       <PlanSummary plan={plan} />
       <Button
         label="Vardiya ekle"
-        icon="add-circle-outline"
         variant="secondary"
         onPress={() => router.push(planHref('shift', { weekStart }))}
       />
@@ -294,7 +290,6 @@ function PublishBar({
       {error ? <Notice tone="danger" title="Yayımlanamadı">{error}</Notice> : null}
       <Button
         label="Planı yayımla"
-        icon="paper-plane-outline"
         loading={publishing}
         disabled={plan.isStale || plan.shifts.length === 0}
         onPress={onPublish}
