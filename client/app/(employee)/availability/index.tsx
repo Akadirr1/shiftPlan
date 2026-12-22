@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type AvailabilityRange } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DateTimeFields, type DateTimeValue } from '@/components/DateTimeFields';
 import { QueryView } from '@/components/QueryView';
+import { DateTile } from '@/components/ShiftSummary';
+import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
 import { Button, Card, EmptyState, IconButton, Notice, Screen, SectionTitle } from '@/components/ui';
 import {
@@ -105,8 +107,8 @@ export default function AvailabilityScreen() {
     <Screen refreshing={availability.isRefetching} onRefresh={() => void availability.refetch()}>
       <WeekSwitcher weekStart={weekStart} onChange={setWeekStart} />
 
-      <Card className="gap-4">
-        <SectionTitle>Uygun olduğun saati ekle</SectionTitle>
+      <Card className="gap-5 p-5">
+        <SectionTitle icon="time">Uygun olduğun saati ekle</SectionTitle>
         <Text className="text-sm text-ink-500">
           Yönetici seni yalnızca müsait olduğun saatlerdeki vardiyalara yazabilir. Gece vardiyası için bitişe ertesi günü yaz.
         </Text>
@@ -114,7 +116,7 @@ export default function AvailabilityScreen() {
         <DateTimeFields label="Bitiş" value={form.end} onChange={(end) => changeForm({ ...form, end })} />
         {formError ? <Notice tone="danger" title="Eklenemedi">{formError}</Notice> : null}
         {success ? <Notice tone="success" title="Kaydedildi">{success}</Notice> : null}
-        <Button label="Müsaitlik ekle" loading={addMutation.isPending} onPress={handleAdd} />
+        <Button label="Müsaitlik ekle" icon="add" loading={addMutation.isPending} onPress={handleAdd} />
       </Card>
 
       <SectionTitle>Bu haftaki müsaitliğin</SectionTitle>
@@ -123,6 +125,7 @@ export default function AvailabilityScreen() {
         isEmpty={(ranges) => ranges.length === 0}
         empty={
           <EmptyState
+            icon="time-outline"
             title="Bu hafta için müsaitlik girmedin"
             description="Müsaitlik girilmezse yönetici seni bu haftanın vardiyalarına atayamaz."
           />
@@ -133,11 +136,12 @@ export default function AvailabilityScreen() {
             {[...ranges]
               .sort((first, second) => compareLocal(first.start, second.start))
               .map((range) => (
-                <Card key={range.id} className="flex-row items-center gap-3">
+                <Card key={range.id} className="flex-row items-center gap-3 p-3">
+                  <DateTile dateKey={dateKeyOf(range.start)} />
                   <View className="flex-1">
-                    <Text className="text-base font-semibold text-ink-900">{formatLongDay(dateKeyOf(range.start))}</Text>
-                    <Text className="text-sm text-ink-700">{formatRange(range.start, range.end)}</Text>
-                    <Text className="text-xs text-ink-500">{formatHours(hoursBetween(range.start, range.end))}</Text>
+                    <Text className="font-semibold text-sm text-ink-700">{formatLongDay(dateKeyOf(range.start))}</Text>
+                    <Text className="font-display text-xl text-ink-900">{formatRange(range.start, range.end)}</Text>
+                    <Text className="text-sm text-ink-500">{formatHours(hoursBetween(range.start, range.end))}</Text>
                   </View>
                   <IconButton icon="trash-outline" accessibilityLabel={`${formatLongDay(dateKeyOf(range.start))} ${formatRange(range.start, range.end)} müsaitliğini sil`} onPress={() => setPendingDelete(range)} />
                 </Card>

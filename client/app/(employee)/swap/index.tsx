@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type MyShift, type SwapOption } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { QueryView } from '@/components/QueryView';
 import { SelectableCard } from '@/components/SelectableCard';
 import { ShiftSummary } from '@/components/ShiftSummary';
+import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
 import { Button, Card, EmptyState, Notice, Screen, SectionTitle, Segmented } from '@/components/ui';
 import { currentWeekStart, dateKeyOf, formatLongDay, formatRange, formatTimestamp, rangesOverlap } from '@/lib/dates';
@@ -115,11 +116,11 @@ export default function SwapScreen() {
         ]}
       />
 
-      <Text className="text-sm text-ink-500">
+      <Notice tone="brand">
         {mode === 'swap'
           ? 'Kendi vardiyanı, aynı haftada başka bir çalışanın vardiyasıyla değiştirmeyi önerebilirsin. Son kararı yönetici verir.'
           : 'Gelemeyeceğin vardiyayı seç ve bildir. Sağlık raporu veya neden istenmez.'}
-      </Text>
+      </Notice>
 
       <SectionTitle>1. Vardiyanı seç</SectionTitle>
       <QueryView
@@ -141,7 +142,7 @@ export default function SwapScreen() {
                 onPress={() => selectShift(shift)}
                 accessibilityLabel={`${formatLongDay(dateKeyOf(shift.start))} ${formatRange(shift.start, shift.end)}`}
               >
-                <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={shift.duty} showDay />
+                <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={shift.duty} />
               </SelectableCard>
             ))}
           </View>
@@ -175,10 +176,9 @@ export default function SwapScreen() {
                         end={option.end}
                         shiftType={option.shiftType}
                         duty={option.duty}
-                        showDay
                         extra={option.employeeCode}
                       />
-                      {clashes ? <Text className="mt-1 text-xs text-amber-900">Seçtiğin vardiyayla aynı saatte</Text> : null}
+                      {clashes ? <Text className="mt-1 font-medium text-sm text-flame-700">Seçtiğin vardiyayla aynı saatte</Text> : null}
                     </SelectableCard>
                   );
                 })}
@@ -187,7 +187,7 @@ export default function SwapScreen() {
           </QueryView>
 
           <Card className="gap-3">
-            <Text className="text-sm text-ink-700">
+            <Text className="text-base text-ink-700">
               {selectedOption
                 ? `${formatLongDay(dateKeyOf(myShift.start))} vardiyanı ${selectedOption.employeeCode} kodlu çalışanın ${formatLongDay(dateKeyOf(selectedOption.start))} vardiyasıyla değiştirmeyi öneriyorsun.`
                 : 'Takas edeceğin vardiyayı seç.'}
@@ -195,6 +195,7 @@ export default function SwapScreen() {
             {resultNotice}
             <Button
               label="Takas talebini gönder"
+              icon="swap-horizontal"
               disabled={!selectedOption}
               loading={swapMutation.isPending}
               onPress={() => selectedOption && swapMutation.mutate(selectedOption)}
@@ -207,9 +208,9 @@ export default function SwapScreen() {
       {myShift && mode === 'absence' ? (
         <Card className="gap-3">
           <SectionTitle>2. Bildir</SectionTitle>
-          <ShiftSummary start={myShift.start} end={myShift.end} shiftType={myShift.shiftType} duty={myShift.duty} showDay />
+          <ShiftSummary start={myShift.start} end={myShift.end} shiftType={myShift.shiftType} duty={myShift.duty} />
           {resultNotice}
-          <Button label="Bu vardiyaya gelemeyeceğimi bildir" variant="danger" onPress={() => setConfirmAbsence(true)} />
+          <Button label="Bu vardiyaya gelemeyeceğimi bildir" icon="megaphone-outline" variant="danger" onPress={() => setConfirmAbsence(true)} />
         </Card>
       ) : null}
 

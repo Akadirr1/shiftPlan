@@ -1,22 +1,25 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type PlanShift, type WeekPlan } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { QueryView } from '@/components/QueryView';
 import { PlanDayList } from '@/components/plan/PlanDayList';
 import { PlanSummary } from '@/components/plan/PlanSummary';
+import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
-import { Button, Card, EmptyState, Notice, Screen, Segmented } from '@/components/ui';
+import { Button, Card, EmptyState, IconTile, Notice, Screen, Segmented } from '@/components/ui';
 import { currentWeekStart, dateKeyOf, formatLongDay, formatRange, formatTimestamp } from '@/lib/dates';
 import { planHref, planKeys, useDraft, usePublished } from '@/lib/planQueries';
+import { useWide } from '@/lib/useWide';
 
 type PlanView = 'draft' | 'published';
 
 export default function PlanScreen() {
   const queryClient = useQueryClient();
+  const wide = useWide();
   const [weekStart, setWeekStart] = useState(currentWeekStart);
   const [chosenView, setChosenView] = useState<PlanView | null>(null);
   const [publishedNotice, setPublishedNotice] = useState<{ version: number; text: string } | null>(null);
@@ -52,15 +55,21 @@ export default function PlanScreen() {
       refreshing={draft.isRefetching || published.isRefetching}
       onRefresh={() => void queryClient.invalidateQueries({ queryKey: planKeys.week(weekStart) })}
     >
-      <WeekSwitcher weekStart={weekStart} onChange={changeWeek} />
-      <Segmented
-        value={view}
-        onChange={setChosenView}
-        options={[
-          { value: 'draft', label: 'Taslak' },
-          { value: 'published', label: 'Yayımlanan' },
-        ]}
-      />
+      <View className={wide ? 'flex-row items-stretch gap-5' : 'gap-4'}>
+        <View className={wide ? 'flex-1' : ''}>
+          <WeekSwitcher weekStart={weekStart} onChange={changeWeek} />
+        </View>
+        <View className={wide ? 'w-[340px] justify-center' : ''}>
+          <Segmented
+            value={view}
+            onChange={setChosenView}
+            options={[
+              { value: 'draft', label: 'Taslak' },
+              { value: 'published', label: 'Yayımlanan' },
+            ]}
+          />
+        </View>
+      </View>
 
       {view === 'draft' ? (
         <QueryView query={draft}>
@@ -76,16 +85,20 @@ export default function PlanScreen() {
                 }}
               />
             ) : (
-              <Card className="gap-3">
-                <EmptyState
-                  title="Bu hafta için taslak yok"
-                  description="Yayımlanmış plan varsa taslak ondan kopyalanır. Yoksa önceki haftanın vardiyaları atamasız kopyalanır."
-                />
+              <Card className="gap-3 p-6">
+                <View className="items-center gap-2 pb-2">
+                  <IconTile icon="create-outline" />
+                  <Text className="text-center font-display text-2xl text-ink-900">Bu hafta için taslak yok</Text>
+                  <Text className="max-w-lg text-center text-sm text-ink-500">
+                    Yayımlanmış plan varsa taslak ondan kopyalanır. Yoksa önceki haftanın vardiyaları atamasız kopyalanır.
+                  </Text>
+                </View>
                 {createDraft.isError ? (
                   <Notice tone="danger" title="Taslak oluşturulamadı">{errorMessage(createDraft.error)}</Notice>
                 ) : null}
                 <Button
                   label="Döngüye göre önerili taslak oluştur"
+                  icon="repeat"
                   loading={createDraft.isPending && createDraft.variables === true}
                   disabled={createDraft.isPending}
                   onPress={() => createDraft.mutate(true)}
@@ -97,7 +110,7 @@ export default function PlanScreen() {
                   disabled={createDraft.isPending}
                   onPress={() => createDraft.mutate(false)}
                 />
-                <Text className="text-xs text-ink-500">
+                <Text className="text-center text-sm text-ink-500">
                   Öneri, iki gün çalışma iki gün tatil döngüsüne göre yapılır. Müsaitliği veya döngü başlangıcı olmayan çalışan önerilmez.
                 </Text>
               </Card>
@@ -195,26 +208,36 @@ function DraftView({
   });
 
   return (
-    <View className="gap-4">
+    <View className="gap-5">
       {plan.isStale ? (
         <Notice tone="warning" title="Taslak eski sürüme dayanıyor">
           <View className="gap-2">
-            <Text className="text-sm text-amber-900">
+            <Text className="text-sm text-flame-900">
               Bu taslak hazırlanırken yeni bir sürüm yayımlandı (ör. onaylanan bir izin). Bu haliyle yayımlanamaz. Yeniden
               oluşturunca taslak güncel plandan kopyalanır, taslaktaki değişikliklerin silinir.
             </Text>
-            <Button label="Taslağı güncel plandan yeniden oluştur" compact loading={recreating} onPress={onRecreate} />
+            <Button label="Taslağı güncel plandan yeniden oluştur" icon="refresh" compact loading={recreating} onPress={onRecreate} />
           </View>
         </Notice>
       ) : null}
-      <PlanSummary plan={plan} />
-      <Button
-        label="Vardiya ekle"
-        variant="secondary"
-        onPress={() => router.push(planHref('shift', { weekStart }))}
-      />
+      <PlanSummary plan={plan}>
+        <View className="gap-3">
+          <Text className="text-sm text-brand-100">{describeReadiness(plan)}</Text>
+          <View className="flex-row flex-wrap gap-3">
+            <Button
+              label="Planı yayımla"
+              icon="paper-plane"
+              variant="sun"
+              loading={publish.isPending}
+              disabled={plan.isStale || plan.shifts.length === 0}
+              onPress={startPublish}
+            />
+            <Button label="Vardiya ekle" icon="add" variant="glass" onPress={() => router.push(planHref('shift', { weekStart }))} />
+          </View>
+        </View>
+      </PlanSummary>
+      {publishError ? <Notice tone="danger" title="Yayımlanamadı">{publishError}</Notice> : null}
       {actionError ? <Notice tone="danger" title="İşlem yapılamadı">{actionError}</Notice> : null}
-      <PublishBar plan={plan} error={publishError} publishing={publish.isPending} onPublish={startPublish} />
       <PlanDayList
         plan={plan}
         actionsFor={(shift) => ({
@@ -269,47 +292,27 @@ function DraftView({
   );
 }
 
-function PublishBar({
-  plan,
-  error,
-  publishing,
-  onPublish,
-}: {
-  plan: WeekPlan;
-  error: string | null;
-  publishing: boolean;
-  onPublish: () => void;
-}) {
-  return (
-    <Card className="gap-3">
-      <Text className="text-sm text-ink-700">
-        {plan.totalOpen > 0
-          ? `Taslakta ${plan.totalOpen} kişi eksik. Yayımlamadan önce uyarı gösterilir.`
-          : 'Taslakta eksik yok. Yayımlamaya hazır.'}
-      </Text>
-      {error ? <Notice tone="danger" title="Yayımlanamadı">{error}</Notice> : null}
-      <Button
-        label="Planı yayımla"
-        loading={publishing}
-        disabled={plan.isStale || plan.shifts.length === 0}
-        onPress={onPublish}
-      />
-      {plan.isStale ? <Text className="text-xs text-amber-900">Eski sürüme dayanan taslak yayımlanamaz.</Text> : null}
-    </Card>
-  );
+function describeReadiness(plan: WeekPlan): string {
+  if (plan.isStale) return 'Eski sürüme dayanan taslak yayımlanamaz.';
+  if (plan.totalOpen > 0) return `Taslakta ${plan.totalOpen} kişi eksik. Yayımlamadan önce uyarı gösterilir. Çalışanlar taslağı görmez.`;
+  return 'Taslakta eksik yok, yayımlamaya hazır. Çalışanlar taslağı görmez.';
 }
 
 function PublishedView({ plan, notice }: { plan: WeekPlan; notice: { version: number; text: string } | null }) {
   const weekStart = plan.weekStart;
   return (
-    <View className="gap-4">
+    <View className="gap-5">
       {notice && notice.version === plan.version ? <Notice tone="success" title="Plan yayımlandı">{notice.text}</Notice> : null}
-      <PlanSummary plan={plan} />
-      {plan.totalOpen > 0 ? (
-        <Notice tone="warning" title="Yayımlanmış planda eksik var">
-          Eksik yerlerde &quot;Yedek ata&quot; düğmesi var. Atanan yedek planı yeni sürüme geçirir.
-        </Notice>
-      ) : null}
+      <PlanSummary plan={plan}>
+        {plan.totalOpen > 0 ? (
+          <View className="gap-1 rounded-2xl bg-white/10 p-4">
+            <Text className="font-bold text-base text-sun-200">Yayımlanmış planda eksik var</Text>
+            <Text className="text-sm text-brand-100">
+              Eksiği olan günü seç, boş yerdeki &quot;Yedek ata&quot; düğmesine dokun. Atanan yedek planı yeni sürüme geçirir.
+            </Text>
+          </View>
+        ) : null}
+      </PlanSummary>
       <PlanDayList
         plan={plan}
         actionsFor={(shift) => ({

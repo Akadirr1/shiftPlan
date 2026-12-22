@@ -1,11 +1,14 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type Duty, type PlanShift, type ShiftBody, type ShiftType } from '@/api';
 import { QueryView } from '@/components/QueryView';
-import { Button, Card, EmptyState, LoadingState, Notice, Screen, Segmented, TextField } from '@/components/ui';
+import { SHIFT_STYLES } from '@/components/ShiftSummary';
+import { Text } from '@/components/Text';
+import { Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle, Segmented, TextField } from '@/components/ui';
 import {
   addDays,
   combineDateTime,
@@ -156,8 +159,8 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
   const serverFields = isApiError(save.error) ? save.error.fields : {};
 
   return (
-    <View className="gap-4">
-      <Card className="gap-4">
+    <View className="gap-5">
+      <Card className="gap-5 p-5">
         <TextField
           label="Tarih"
           value={date}
@@ -167,9 +170,10 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
           keyboardType="numbers-and-punctuation"
           error={errors.date ?? serverFields.start}
         />
-        <View className="gap-1">
-          <Text className="text-sm font-medium text-ink-700">Vardiya türü</Text>
+        <View className="gap-1.5">
+          <Text className="font-semibold text-sm text-ink-700">Vardiya türü</Text>
           <Segmented
+            inset
             value={shiftType}
             onChange={changeType}
             options={[
@@ -186,12 +190,17 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
             <TextField label="Bitiş" value={endTime} onChangeText={editField(setEndTime)} placeholder="SS:DD" maxLength={5} error={errors.end ?? serverFields.end} />
           </View>
         </View>
-        {preview ? <Text className="text-sm text-ink-700">Vardiya: {preview}</Text> : null}
+        {preview ? (
+          <View className={`flex-row items-center gap-3 rounded-xl px-4 py-3 ${SHIFT_STYLES[shiftType].box}`}>
+            <Ionicons name={SHIFT_STYLES[shiftType].icon} size={22} color={SHIFT_STYLES[shiftType].iconColor} />
+            <Text className={`flex-1 font-display text-xl ${SHIFT_STYLES[shiftType].text}`}>{preview}</Text>
+          </View>
+        ) : null}
       </Card>
 
-      <Card className="gap-3">
-        <Text className="text-base font-semibold text-ink-900">Gereken kişi sayısı</Text>
-        <Text className="text-xs text-ink-500">Gerekmeyen görevi 0 bırak.</Text>
+      <Card className="gap-4 p-5">
+        <SectionTitle icon="people">Gereken kişi sayısı</SectionTitle>
+        <Text className="-mt-2 text-sm text-ink-500">Gerekmeyen görevi 0 bırak.</Text>
         <View className="flex-row flex-wrap gap-3">
           {duties.map((duty) => (
             <View key={duty.code} className="min-w-[140px] flex-1">
@@ -209,13 +218,14 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
           ))}
         </View>
         {errors.requirements || serverFields.requirements ? (
-          <Text className="text-sm text-red-800">{errors.requirements ?? serverFields.requirements}</Text>
+          <Text className="font-medium text-sm text-red-700">{errors.requirements ?? serverFields.requirements}</Text>
         ) : null}
       </Card>
 
       {save.isError ? <Notice tone="danger" title="Kaydedilemedi">{errorMessage(save.error)}</Notice> : null}
       <Button
         label={shift ? 'Değişiklikleri kaydet' : 'Vardiyayı ekle'}
+        icon={shift ? 'checkmark' : 'add'}
         loading={save.isPending}
         onPress={() => {
           const body = buildBody();

@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError } from '@/api';
 import { EmployeeForm, type EmployeeFormValues } from '@/components/EmployeeForm';
 import { QueryView } from '@/components/QueryView';
+import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
-import { Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle } from '@/components/ui';
+import { Avatar, Badge, Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle } from '@/components/ui';
 import { addDays, currentWeekStart, dateKeyOf, formatFullRange, formatLongDay, formatRange } from '@/lib/dates';
 
 export default function EditEmployeeScreen() {
@@ -54,14 +55,18 @@ export default function EditEmployeeScreen() {
 
   return (
     <Screen>
-      <Card className="gap-1">
-        <Text className="text-xl font-bold text-ink-900">{employee.fullName}</Text>
-        <Text className="text-sm text-ink-500">
-          Kod {employee.code} · {employee.role === 'Manager' ? 'Yönetici' : 'Güvenlik görevlisi'}
-        </Text>
+      <Card className="flex-row items-center gap-4 p-5">
+        <Avatar fullName={employee.fullName} code={employee.code} size="lg" />
+        <View className="flex-1 gap-1">
+          <Text className="font-display text-2xl text-ink-900">{employee.fullName}</Text>
+          <Text className="text-sm text-ink-500">
+            Kod {employee.code} · {employee.role === 'Manager' ? 'Yönetici' : 'Güvenlik görevlisi'}
+          </Text>
+        </View>
+        <Badge label={employee.isActive ? 'Aktif' : 'Pasif'} tone={employee.isActive ? 'success' : 'danger'} />
       </Card>
 
-      <Card>
+      <Card className="p-5">
         <EmployeeForm
           key={employee.id}
           employee={employee}
@@ -93,8 +98,8 @@ function AvailabilitySection({ employeeId }: { employeeId: number }) {
   });
 
   return (
-    <Card className="gap-3">
-      <SectionTitle>Müsaitlik ve onaylı izinler</SectionTitle>
+    <Card className="gap-4 p-5">
+      <SectionTitle icon="time">Müsaitlik ve onaylı izinler</SectionTitle>
       <WeekSwitcher weekStart={weekStart} onChange={setWeekStart} />
       <QueryView query={availability}>
         {(data) => (

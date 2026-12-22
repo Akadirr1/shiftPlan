@@ -1,10 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { AssignmentSummary, PlanShift, Requirement } from '@/api';
 import { formatRange } from '@/lib/dates';
 import { SHIFT_TYPE_LABEL } from '@/lib/labels';
-import { Avatar, Badge, Button, IconButton, ProgressBar } from '../ui';
+import { countStaff } from '@/lib/planQueries';
+import { CARD_SHADOW, COLORS } from '@/lib/theme';
+import { SHIFT_STYLES } from '../ShiftSummary';
+import { Text } from '../Text';
+import { Avatar, IconButton, ProgressBar } from '../ui';
 
 export interface PlanShiftActions {
   onEdit?: () => void;
@@ -17,43 +21,41 @@ export interface PlanShiftActions {
 
 // Plandaki tek vardiya: saat, tür ve her görev için gereken / atanan / eksik kişi.
 export function PlanShiftCard({ shift, actions = {} }: { shift: PlanShift; actions?: PlanShiftActions }) {
-  const open = shift.requirements.reduce((sum, requirement) => sum + requirement.open, 0);
+  const { open } = countStaff([shift]);
   const timeText = formatRange(shift.start, shift.end);
-  const isNight = shift.shiftType === 'Night';
+  const style = SHIFT_STYLES[shift.shiftType];
+  const actionColor = shift.shiftType === 'Night' ? COLORS.brand200 : COLORS.ink900;
 
   return (
-    <View className={`overflow-hidden rounded-xl border border-l-4 bg-white ${isNight ? 'border-ink-200 border-l-ink-800' : 'border-ink-200 border-l-amber-400'}`}>
-      <View className="flex-row items-center gap-1 px-4 pb-2 pt-3">
-        <View className="flex-1 gap-1">
-          <Text className="text-lg font-bold text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>
-            {timeText}
+    <View style={CARD_SHADOW} className="rounded-2xl bg-white">
+      <View className={`flex-row items-center gap-3 rounded-t-2xl px-4 py-3 ${style.box}`}>
+        <Ionicons name={style.icon} size={26} color={style.iconColor} />
+        <View className="flex-1">
+          <Text className={`font-display text-xl ${style.text}`}>{timeText}</Text>
+          <Text className={`font-medium text-sm ${style.meta}`}>
+            {SHIFT_TYPE_LABEL[shift.shiftType]} · {open > 0 ? `${open} kişi eksik` : 'kadro tam'}
           </Text>
-          <View className="flex-row flex-wrap items-center gap-2">
-            <View className="flex-row items-center gap-1">
-              <Ionicons name={isNight ? 'moon' : 'sunny'} size={13} color={isNight ? '#3f3f46' : '#d97706'} />
-              <Text className="text-sm text-ink-500">{SHIFT_TYPE_LABEL[shift.shiftType]}</Text>
-            </View>
-            {open > 0 ? <Badge label={`${open} eksik`} tone="warning" /> : <Badge label="Tam" tone="success" />}
-          </View>
         </View>
-        {actions.onEdit ? <IconButton icon="create-outline" accessibilityLabel={`${timeText} vardiyasını düzenle`} onPress={actions.onEdit} /> : null}
-        {actions.onDelete ? <IconButton icon="trash-outline" accessibilityLabel={`${timeText} vardiyasını sil`} onPress={actions.onDelete} /> : null}
+        {actions.onEdit ? <IconButton icon="create-outline" color={actionColor} accessibilityLabel={`${timeText} vardiyasını düzenle`} onPress={actions.onEdit} /> : null}
+        {actions.onDelete ? <IconButton icon="trash-outline" color={actionColor} accessibilityLabel={`${timeText} vardiyasını sil`} onPress={actions.onDelete} /> : null}
       </View>
 
-      {shift.requirements.map((requirement) => (
-        <View key={requirement.duty} className="gap-2 border-t border-ink-100 px-4 py-3">
-          <View className="flex-row items-center justify-between gap-2">
-            <Text className="text-sm font-bold text-ink-900">Görev {requirement.duty}</Text>
-            <Text className={`text-sm font-semibold ${requirement.open > 0 ? 'text-amber-800' : 'text-brand-700'}`} style={{ fontVariant: ['tabular-nums'] }}>
-              {requirement.assigned}/{requirement.required} kişi
-              {requirement.open > 0 ? ` · ${requirement.open} eksik` : ''}
-            </Text>
+      {shift.requirements.map((requirement, index) => (
+        <View key={requirement.duty} className={`gap-3 px-4 py-4 ${index > 0 ? 'border-t border-ink-100' : ''}`}>
+          <View className="gap-2">
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className="font-bold text-base text-ink-900">Görev {requirement.duty}</Text>
+              <Text className={`font-semibold text-sm ${requirement.open > 0 ? 'text-flame-700' : 'text-brand-700'}`}>
+                {requirement.assigned}/{requirement.required} kişi
+                {requirement.open > 0 ? ` · ${requirement.open} eksik` : ''}
+              </Text>
+            </View>
+            <ProgressBar value={requirement.assigned} total={requirement.required} />
           </View>
-          <ProgressBar value={requirement.assigned} total={requirement.required} />
           {requirement.assignments.map((assignment) => (
-            <View key={assignment.id} className="min-h-[40px] flex-row items-center gap-2">
+            <View key={assignment.id} className="min-h-[40px] flex-row items-center gap-3">
               <Avatar fullName={assignment.fullName} code={assignment.employeeCode} size="sm" />
-              <Text className="flex-1 text-base text-ink-900">
+              <Text className="flex-1 font-medium text-base text-ink-900">
                 {assignment.fullName} <Text className="text-sm text-ink-500">{assignment.employeeCode}</Text>
               </Text>
               {actions.onRemoveAssignment ? (
@@ -66,16 +68,20 @@ export function PlanShiftCard({ shift, actions = {} }: { shift: PlanShift; actio
               ) : null}
             </View>
           ))}
-          {requirement.assignments.length === 0 ? <Text className="text-sm text-ink-500">Henüz kimse atanmadı.</Text> : null}
+          {requirement.assignments.length === 0 && !actions.onAssign ? (
+            <Text className="text-sm text-ink-500">Henüz kimse atanmadı.</Text>
+          ) : null}
           {actions.onAssign && requirement.open > 0 ? (
-            <View className="self-start">
-              <Button
-                label={actions.assignLabel ?? 'Kişi ata'}
-                variant="secondary"
-                compact
-                onPress={() => actions.onAssign?.(requirement)}
-              />
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${actions.assignLabel ?? 'Kişi ata'}, Görev ${requirement.duty}`}
+              onPress={() => actions.onAssign?.(requirement)}
+              className="min-h-[48px] flex-row items-center gap-3 rounded-xl border-2 border-dashed border-flame-500 bg-flame-50 px-3 hover:bg-flame-100 active:bg-flame-100"
+            >
+              <Ionicons name="person-add" size={19} color={COLORS.flame600} />
+              <Text className="flex-1 font-semibold text-base text-flame-700">{actions.assignLabel ?? 'Kişi ata'}</Text>
+              <Text className="font-medium text-sm text-flame-700">{requirement.open} boş yer</Text>
+            </Pressable>
           ) : null}
         </View>
       ))}

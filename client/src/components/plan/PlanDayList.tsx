@@ -1,13 +1,22 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 
 import type { PlanShift, WeekPlan } from '@/api';
-import { formatLongDay } from '@/lib/dates';
+import { formatLongDay, todayKey } from '@/lib/dates';
+import { countStaff, groupByDay, type PlanDay } from '@/lib/planQueries';
 import { useWide } from '@/lib/useWide';
-import { groupByDay } from '@/lib/planQueries';
-import { Badge } from '../ui';
+import { Badge, EmptyState, SectionTitle } from '../ui';
 import { PlanShiftCard, type PlanShiftActions } from './PlanShiftCard';
+import { WeekBoard } from './WeekBoard';
 
-// Haftanın yedi günü; vardiyası olmayan gün de "Vardiya yok" diye görünür.
+// İlk açılışta bugün, bugün bu haftada değilse eksiği olan ilk gün gösterilir.
+function initialDay(days: PlanDay[]): string {
+  const today = days.find(({ day }) => day === todayKey());
+  const firstWithGap = days.find(({ shifts }) => countStaff(shifts).open > 0);
+  return (today ?? firstWithGap ?? days[0]).day;
+}
+
+// Üstte haftanın panosu, altında seçilen günün vardiyaları.
 export function PlanDayList({
   plan,
   actionsFor,
@@ -15,32 +24,38 @@ export function PlanDayList({
   plan: WeekPlan;
   actionsFor?: (shift: PlanShift) => PlanShiftActions;
 }) {
-  const days = groupByDay(plan.weekStart, plan.shifts);
   const wide = useWide();
-  // Geniş ekranda günler iki sütunda durur, telefonda alt alta.
+  const days = groupByDay(plan.weekStart, plan.shifts);
+  const [chosenDay, setChosenDay] = useState<string | null>(null);
+  // Hafta değişince önceki haftanın günü listede bulunmaz, seçim başa döner.
+  const selected = days.find(({ day }) => day === chosenDay) ?? days.find(({ day }) => day === initialDay(days)) ?? days[0];
+  const { open } = countStaff(selected.shifts);
+
   return (
-    <View className={wide ? 'flex-row flex-wrap gap-5' : 'gap-5'}>
-      {days.map(({ day, shifts }) => {
-        const open = shifts.reduce(
-          (sum, shift) => sum + shift.requirements.reduce((inner, requirement) => inner + requirement.open, 0),
-          0,
-        );
-        return (
-          <View key={day} className={wide ? 'w-[48%] grow gap-2' : 'gap-2'}>
-            <View className="flex-row items-center justify-between gap-2 px-1">
-              <Text className="text-base font-bold text-ink-900">{formatLongDay(day)}</Text>
-              {open > 0 ? <Badge label={`${open} kişi eksik`} tone="warning" /> : null}
+    <View className="gap-5">
+      <WeekBoard days={days} selectedDay={selected.day} onSelect={setChosenDay} wide={wide} />
+      <SectionTitle
+        right={
+          selected.shifts.length === 0 ? undefined : open > 0 ? (
+            <Badge label={`${open} kişi eksik`} tone="warning" icon="alert-circle" />
+          ) : (
+            <Badge label="Eksik yok" tone="success" icon="checkmark-circle" />
+          )
+        }
+      >
+        {formatLongDay(selected.day)}
+      </SectionTitle>
+      {selected.shifts.length === 0 ? (
+        <EmptyState title="Bu gün vardiya yok" description="Yukarıdaki panodan başka bir gün seçebilirsin." />
+      ) : (
+        <View className={wide ? 'flex-row flex-wrap items-start gap-5' : 'gap-4'}>
+          {selected.shifts.map((shift) => (
+            <View key={shift.id} className={wide ? 'max-w-[49.2%] grow basis-[47%]' : ''}>
+              <PlanShiftCard shift={shift} actions={actionsFor?.(shift)} />
             </View>
-            {shifts.length === 0 ? (
-              <View className="rounded-xl border border-dashed border-ink-300 px-4 py-3">
-                <Text className="text-sm text-ink-500">Bu gün vardiya yok.</Text>
-              </View>
-            ) : (
-              shifts.map((shift) => <PlanShiftCard key={shift.id} shift={shift} actions={actionsFor?.(shift)} />)
-            )}
-          </View>
-        );
-      })}
+          ))}
+        </View>
+      )}
     </View>
   );
 }

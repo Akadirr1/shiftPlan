@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 
 import { api, type Employee, type Role } from '@/api';
 import { parseDateInput, toDateInput } from '@/lib/dates';
+import { COLORS } from '@/lib/theme';
+import { Text } from './Text';
 import { Button, Chip, Notice, Segmented, TextField } from './ui';
 
 export interface EmployeeFormValues {
@@ -15,6 +17,9 @@ export interface EmployeeFormValues {
   cycleStart: string | null;
   isActive: boolean;
 }
+
+// react-native-web açık düğmenin yuvarlağını kendi rengiyle çizer; tipi React Native'de tanımlı değildir.
+const WEB_SWITCH_COLORS = Platform.OS === 'web' ? { activeThumbColor: COLORS.white } : {};
 
 type FieldErrors = Partial<Record<'code' | 'fullName' | 'password' | 'cycleStart', string>>;
 
@@ -111,8 +116,9 @@ export function EmployeeForm({
             hint="En az 8 karakter. Çalışana ayrıca ilet."
           />
           <View className="gap-1">
-            <Text className="text-sm font-medium text-ink-700">Rol</Text>
+            <Text className="font-semibold text-sm text-ink-700">Rol</Text>
             <Segmented
+              inset
               value={role}
               onChange={setRole}
               options={[
@@ -125,7 +131,7 @@ export function EmployeeForm({
       ) : null}
 
       <View className="gap-2">
-        <Text className="text-sm font-medium text-ink-700">Yapabildiği görevler</Text>
+        <Text className="font-semibold text-sm text-ink-700">Yapabildiği görevler</Text>
         {duties.data ? (
           <View className="flex-row flex-wrap gap-2">
             {duties.data.map((duty) => (
@@ -155,22 +161,23 @@ export function EmployeeForm({
       />
 
       {!isNew ? (
-        <View className="flex-row items-center justify-between gap-3 py-1">
+        <View className="flex-row items-center justify-between gap-3 rounded-xl bg-ink-50 p-3.5">
           <View className="flex-1">
             <Text className="text-base font-medium text-ink-900">{isActive ? 'Aktif' : 'Pasif'}</Text>
-            <Text className="text-xs text-ink-500">Pasif çalışan giriş yapamaz ve atanamaz.</Text>
+            <Text className="text-sm text-ink-500">Pasif çalışan giriş yapamaz ve atanamaz.</Text>
           </View>
           <Switch
+            {...WEB_SWITCH_COLORS}
             accessibilityLabel="Çalışan aktif"
             value={isActive}
             onValueChange={setIsActive}
-            trackColor={{ true: '#1c5c3b', false: '#d4d4d8' }}
+            trackColor={{ true: COLORS.brand600, false: COLORS.ink200 }}
           />
         </View>
       ) : null}
 
       {serverError ? <Notice tone="danger" title="Kaydedilemedi">{serverError}</Notice> : null}
-      <Button label={submitLabel} loading={submitting} onPress={handleSubmit} />
+      <Button label={submitLabel} icon="checkmark" loading={submitting} onPress={handleSubmit} />
     </View>
   );
 }

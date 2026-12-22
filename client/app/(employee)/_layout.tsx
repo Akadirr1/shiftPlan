@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 
 import { RoleGate } from '@/auth/RoleGate';
-import { tabIcon, useTabScreenOptions } from '@/components/navigation';
+import { renderTabBar, tabIcon, useTabScreenOptions } from '@/components/navigation';
 import { useUnreadCount } from '@/lib/useNotifications';
 
 export default function EmployeeLayout() {
@@ -16,16 +16,16 @@ function EmployeeTabs() {
   const screenOptions = useTabScreenOptions();
   const unreadCount = useUnreadCount();
   return (
-    <Tabs screenOptions={screenOptions}>
-      <Tabs.Screen name="schedule" options={{ title: 'Vardiyalarım', tabBarLabel: 'Vardiyalar', tabBarIcon: tabIcon('calendar-outline') }} />
-      <Tabs.Screen name="availability" options={{ title: 'Müsaitlik', tabBarIcon: tabIcon('time-outline') }} />
-      <Tabs.Screen name="requests" options={{ title: 'Taleplerim', tabBarIcon: tabIcon('document-text-outline') }} />
-      <Tabs.Screen name="swap" options={{ title: 'Takas', tabBarIcon: tabIcon('swap-horizontal-outline') }} />
+    <Tabs screenOptions={screenOptions} tabBar={renderTabBar}>
+      <Tabs.Screen name="schedule" options={{ title: 'Vardiyalarım', tabBarLabel: 'Vardiyalar', tabBarIcon: tabIcon('calendar-outline', 'calendar') }} />
+      <Tabs.Screen name="availability" options={{ title: 'Müsaitlik', tabBarIcon: tabIcon('time-outline', 'time') }} />
+      <Tabs.Screen name="requests" options={{ title: 'Taleplerim', tabBarIcon: tabIcon('document-text-outline', 'document-text') }} />
+      <Tabs.Screen name="swap" options={{ title: 'Takas', tabBarIcon: tabIcon('swap-horizontal-outline', 'swap-horizontal') }} />
       <Tabs.Screen
         name="notifications"
         options={{
           title: 'Bildirimler',
-          tabBarIcon: tabIcon('notifications-outline'),
+          tabBarIcon: tabIcon('notifications-outline', 'notifications'),
           tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
           tabBarAccessibilityLabel: unreadCount > 0 ? `Bildirimler, ${unreadCount} okunmamış` : 'Bildirimler',
         }}
