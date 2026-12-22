@@ -138,8 +138,6 @@ CLAUDE.md                AGENTS.md'ye yönlendirir
 | Factory Method, Abstract Factory | Çalışma anında seçilecek bir nesne ailesi yok |
 | Decorator | Üst üste eklenen davranış ihtiyacı yok |
 
-GPT başka desen önerirse üç soru sorun: Hangi ihtiyacımıza bağlı? Onsuz kod nerede bozuluyor? Yazan kişi hocaya anlatabiliyor mu? Birine cevap yoksa eklemeyin.
-
 ## Tasarım ilkeleri
 
 Sayfa numaraları PDF sayfasıdır. SOLID satırlarının kaynağı “Principle of Class Design”.
