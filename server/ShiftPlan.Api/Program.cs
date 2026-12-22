@@ -25,6 +25,13 @@ builder.Services.AddEmployees();
 builder.Services.AddRequests();
 builder.Services.AddNotificationsAndAbsences();
 builder.Services.AddCompletion();
+
+// Web uygulaması aynı bilgisayarda başka porttan (8081) açılır. Tarayıcı izin verilmezse istekleri engeller.
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .SetIsOriginAllowed(origin => new Uri(origin).IsLoopback)
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
@@ -45,6 +52,7 @@ if (app.Environment.IsDevelopment())
 app.UseErrorResponses();
 
 app.UseRouting();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
