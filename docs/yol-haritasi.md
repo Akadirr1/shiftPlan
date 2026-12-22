@@ -6,13 +6,9 @@ Gereksinimler: [ShiftPlan SRS](srs.md) · Kod: [Akadirr1/shiftPlan](https://gith
 
 ## Çalışma şekli
 
-Kodu yapay zekâ ajanlarıyla, ekibin yönetiminde yazıyoruz. Bu yöntemi hocayla konuştuk ve kullanımı belgeleyip sunacağız.
-
 1. Her iş bir issue olur. Issue’da ne yapılacağı ve bitince neyi deneyeceğimiz düz cümlelerle yazar.
-2. İşin sahibi ajanı yönlendirir, çıkan kodu okur ve çalıştırır.
-3. İş bir PR ile gelir. İşin sahibi dener, testler geçerse PR’ını kendisi birleştirir. Başkasının incelemesi zorunlu değildir.
-4. PR açıklamasına hangi araç ve modelin ne için kullanıldığı yazılır.
-5. İşin sahibi, yazılan kodu hocaya anlatabilecek durumda olur.
+2. İş bir PR ile gelir. İşin sahibi dener, testler geçerse PR’ını kendisi birleştirir. Başkasının incelemesi zorunlu değildir.
+3. PR açıklamasına ne yapıldığı ve nasıl deneneceği yazılır.
 
 ## Teslim edilecekler
 
@@ -254,7 +250,7 @@ Kim olursa olsun, aynı yerde 30 dakika takılan gruba yazar. Süre daralırsa e
 
 ## Git kullanımı
 
-Amaç, üç kişinin ve ajanlarının aynı anda çalışabilmesi.
+Amaç, üç kişinin aynı anda çalışabilmesi.
 
 - **Bir iş, bir issue, bir dal, bir PR.** Dal adı `feature/<issue no>-<kısa ad>` biçimindedir ve güncel `main`’den açılır.
 - **Herkes kendi dosya alanında kalır.** Çakışmayı en çok bu önler.
@@ -262,10 +258,9 @@ Amaç, üç kişinin ve ajanlarının aynı anda çalışabilmesi.
 - **Migration’ı yalnızca Abdülkadir ekler.** İki dalda birden migration oluşursa birleşmesi zordur.
 - **Eksik parça beklenmez.** Arayüze göre yazılır, testte sahte uygulama kullanılır. Örneğin Cenk talep kararını yazarken kuralların bitmesini beklemez.
 - **PR küçük olur ve gün içinde birleşir.** Başkasının incelemesi gerekmez, işin sahibi deneyip birleştirir.
-- **Aynı anda birden fazla ajan çalışacaksa** her biri ayrı klasörde açılır: `git worktree add ../shiftplan-8 feature/8-talep-karari`.
 - **`main` her zaman çalışır durumda kalır.** Testi geçmeyen PR birleşmez.
 
-**Commit, PR ve merge işlemlerini işin sahibi kendi adıyla yapar.** Herkes kendi bilgisayarında, kendi GitHub hesabıyla çalışır; bulut oturumundan PR veya issue açılmaz. Claude Code, Codex veya başka bir aracın imzası eklenmez. Yapay zekâ kullanımı PR açıklamasında anlatılır.
+**Commit, PR ve merge işlemlerini işin sahibi kendi adıyla yapar.** Herkes kendi bilgisayarında, kendi GitHub hesabıyla çalışır; bulut oturumundan PR veya issue açılmaz.
 
 ## Testler
 
@@ -285,14 +280,6 @@ Test raporunda her test için üç şey yazılır: ne denedik, ne bekledik, ne o
 ## Tasarım belgesi
 
 Hocanın “Software Design Documentation” sunumundaki (PDF s. 19–22) 12 başlık kullanılır: giriş, sistem özeti, mimari, ayrıntılı tasarım, dinamik tasarım, arayüzler, hata yönetimi, güvenlik, performans, kalite, ekler ve sürüm geçmişi. Desenler ayrıntılı tasarım bölümünde; sequence diyagramı ve talebin durum diyagramı dinamik tasarım bölümünde yer alır.
-
-## Yapay zekâ kaydı
-
-Kayıt ayrı bir dosyada biriktirilmez, her PR’ın açıklamasına yazılır. Böylece üç kişi aynı dosyada çakışmaz. Teslimden önce Abdülkadir bunları tek belgede toplar.
-
-Her PR’a tek satır yazılır: kullanılan model ve yaptığı iş. Örnek: “Claude Opus 5.5: giriş kodunu ve testlerini yazdı”. Prompt ve ekran görüntüsü PR’a eklenmez.
-
-Belgeye kod dışındaki kullanım da girer: teknoloji kararlarının GPT ile gözden geçirilmesi, Claude Opus 5.5 ile yol haritası ve SRS düzenlemesi, Gemini Neon ile `webapilearn` incelemesi (20 Aralık 2026). Yapay zekânın yanıldığı gerçek bir örnek de eklenir, çünkü yönerge sınırlamaların tartışılmasını istiyor.
 
 ## Demo akışı
 
