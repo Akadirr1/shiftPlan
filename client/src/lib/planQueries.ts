@@ -51,6 +51,25 @@ export function groupByDay(weekStart: string, shifts: PlanShift[]): PlanDay[] {
   }));
 }
 
+export interface StaffCount {
+  required: number;
+  assigned: number;
+  open: number;
+}
+
+// Verilen vardiyaların bütün görevlerindeki gereken, atanan ve eksik kişi toplamı.
+export function countStaff(shifts: PlanShift[]): StaffCount {
+  const total: StaffCount = { required: 0, assigned: 0, open: 0 };
+  for (const shift of shifts) {
+    for (const requirement of shift.requirements) {
+      total.required += requirement.required;
+      total.assigned += requirement.assigned;
+      total.open += requirement.open;
+    }
+  }
+  return total;
+}
+
 export function findShift(plan: WeekPlan | null | undefined, shiftId: number): PlanShift | undefined {
   return plan?.shifts.find((shift) => shift.id === shiftId);
 }

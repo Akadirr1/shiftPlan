@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type Candidate, type PlanShift } from '@/api';
 import { QueryView } from '@/components/QueryView';
 import { ShiftSummary } from '@/components/ShiftSummary';
+import { Text } from '@/components/Text';
 import { Avatar, Badge, Button, Card, EmptyState, LoadingState, Notice, Panel, Screen, SectionTitle } from '@/components/ui';
 import { formatHours } from '@/lib/labels';
 import { findShift, planKeys, useDraft, usePublished } from '@/lib/planQueries';
@@ -47,6 +48,10 @@ export default function AssignScreen() {
       <CandidatePicker weekStart={weekStart} shift={shift} duty={duty} mode={mode} />
     </Screen>
   );
+}
+
+function hoursPercent(candidate: Candidate): number {
+  return candidate.targetHours > 0 ? Math.min((candidate.plannedHours / candidate.targetHours) * 100, 100) : 0;
 }
 
 function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; shift: PlanShift; duty: string; mode: AssignMode }) {
@@ -100,9 +105,9 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
   });
 
   return (
-    <View className="gap-4">
-      <Card className="gap-2">
-        <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={duty} showDay />
+    <View className="gap-5">
+      <Card className="gap-3">
+        <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={duty} />
         {requirement ? (
           <View className="flex-row flex-wrap items-center gap-2">
             <Text className="text-sm text-ink-700">
@@ -112,7 +117,7 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
           </View>
         ) : null}
         {mode === 'backup' ? (
-          <Text className="text-xs text-ink-500">
+          <Text className="text-sm text-ink-500">
             Yayımlanmış plana yedek atanır. Plan yeni sürüme geçer, atanan kişiye bildirim gider.
           </Text>
         ) : null}
@@ -134,9 +139,9 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
 
       <QueryView query={candidates}>
         {(data) => (
-          <View className="gap-4">
+          <View className="gap-5">
             <SectionTitle>Uygun adaylar ({data.candidates.length})</SectionTitle>
-            <Text className="-mt-2 text-xs text-ink-500">Dönem hedefine en uzak olan üstte.</Text>
+            <Text className="-mt-3 text-sm text-ink-500">Dönem hedefine en uzak olan üstte.</Text>
             {data.candidates.length === 0 ? (
               <Notice tone="warning" title="Uygun aday yok">
                 Aşağıda her çalışanın neden atanamadığı yazıyor.
@@ -144,31 +149,33 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
             ) : (
               <Panel>
                 {data.candidates.map((candidate) => (
-                  <View key={candidate.employeeId} className="flex-row items-start gap-3 px-4 py-3">
+                  <View key={candidate.employeeId} className="flex-row flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
                     <Avatar fullName={candidate.fullName} code={candidate.employeeCode} />
-                    <View className="flex-1 gap-0.5">
-                      <Text className="text-base font-semibold text-ink-900">
-                        {candidate.fullName} <Text className="font-normal text-ink-500">{candidate.employeeCode}</Text>
+                    <View className="min-w-[200px] flex-1 gap-1.5">
+                      <Text className="font-bold text-base text-ink-900">
+                        {candidate.fullName} <Text className="text-ink-500">{candidate.employeeCode}</Text>
                       </Text>
+                      <View className="h-2 overflow-hidden rounded-full bg-ink-100">
+                        <View className="h-full rounded-full bg-brand-500" style={{ width: `${hoursPercent(candidate)}%` }} />
+                      </View>
                       <Text className="text-sm text-ink-700">
                         Dönemde {formatHours(candidate.plannedHours)} / hedef {formatHours(candidate.targetHours)}
                       </Text>
                       <Text className="text-sm text-ink-500">
                         Kalan {formatHours(candidate.remainingHours)} · {candidate.nightShifts} gece vardiyası
                       </Text>
-                      <View className="mt-2 self-start">
-                        <Button
-                          label={mode === 'backup' ? 'Yedek olarak ata' : 'Ata'}
-                          compact
-                          disabled={assign.isPending || (requirement?.open ?? 0) === 0}
-                          loading={assign.isPending && assign.variables?.employeeId === candidate.employeeId}
-                          onPress={() => {
-                            setFeedback(null);
-                            assign.mutate(candidate);
-                          }}
-                        />
-                      </View>
                     </View>
+                    <Button
+                      label={mode === 'backup' ? 'Yedek olarak ata' : 'Ata'}
+                      icon="person-add"
+                      compact
+                      disabled={assign.isPending || (requirement?.open ?? 0) === 0}
+                      loading={assign.isPending && assign.variables?.employeeId === candidate.employeeId}
+                      onPress={() => {
+                        setFeedback(null);
+                        assign.mutate(candidate);
+                      }}
+                    />
                   </View>
                 ))}
               </Panel>
@@ -187,10 +194,10 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
                       <Avatar fullName={person.fullName} code={person.employeeCode} />
                       <View className="flex-1 gap-1">
                         <View className="flex-row flex-wrap items-center justify-between gap-2">
-                          <Text className="text-base font-semibold text-ink-700">
-                            {person.fullName} <Text className="font-normal text-ink-500">{person.employeeCode}</Text>
+                          <Text className="font-semibold text-base text-ink-700">
+                            {person.fullName} <Text className="text-ink-500">{person.employeeCode}</Text>
                           </Text>
-                          <Badge label="Atanamaz" tone="danger" />
+                          <Badge label="Atanamaz" tone="danger" icon="ban" />
                         </View>
                         {person.reasons.map((reason) => (
                           <Text key={reason.code + reason.message} className="text-sm text-ink-700">

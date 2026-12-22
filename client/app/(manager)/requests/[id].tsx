@@ -1,14 +1,18 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type DecisionResult, type RequestPreview } from '@/api';
+import { Ring } from '@/components/art/Ring';
 import { QueryView } from '@/components/QueryView';
 import { RequestCard } from '@/components/RequestCard';
+import { ShiftSummary } from '@/components/ShiftSummary';
+import { Text } from '@/components/Text';
 import { Badge, Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle, TextField } from '@/components/ui';
-import { dateKeyOf, formatLongDay, formatRange } from '@/lib/dates';
 import { formatHours } from '@/lib/labels';
+import { COLORS } from '@/lib/theme';
 
 type Decision = 'approve' | 'reject';
 
@@ -100,7 +104,7 @@ export default function RequestDecisionScreen() {
               : 'Plan değişmedi. Çalışan kararı ve gerekçeni Taleplerim ekranında görecek.'}
           </Notice>
           {result.decision === 'approve' && result.data.openShifts.length > 0 ? (
-            <Button label="Haftalık plana git ve yedek ata" onPress={() => router.navigate('/(manager)/plan' as Href)} />
+            <Button label="Haftalık plana git ve yedek ata" icon="person-add" onPress={() => router.navigate('/(manager)/plan' as Href)} />
           ) : null}
           <Button label="Talep listesine dön" variant="secondary" onPress={() => router.back()} />
         </Card>
@@ -111,8 +115,8 @@ export default function RequestDecisionScreen() {
           <SectionTitle>Karar verirsen ne olur?</SectionTitle>
           <QueryView query={preview}>{(data) => <PreviewView preview={data} />}</QueryView>
 
-          <Card className="gap-3">
-            <SectionTitle>Karar</SectionTitle>
+          <Card className="gap-4">
+            <SectionTitle icon="create">Karar</SectionTitle>
             <TextField
               label="Gerekçe"
               value={reason}
@@ -133,7 +137,7 @@ export default function RequestDecisionScreen() {
                 {decisionError.lines.length > 0 ? (
                   <View className="gap-1">
                     {decisionError.lines.map((line) => (
-                      <Text key={line} className="text-sm text-red-800">
+                      <Text key={line} className="text-sm text-red-900">
                         • {line}
                       </Text>
                     ))}
@@ -145,6 +149,7 @@ export default function RequestDecisionScreen() {
               <View className="min-w-[140px] flex-1">
                 <Button
                   label="Onayla"
+                  icon="checkmark"
                   disabled={!preview.data?.canApprove}
                   loading={decide.isPending && decide.variables?.decision === 'approve'}
                   onPress={() => preview.data && submit('approve', preview.data.requestVersion)}
@@ -153,6 +158,7 @@ export default function RequestDecisionScreen() {
               <View className="min-w-[140px] flex-1">
                 <Button
                   label="Reddet"
+                  icon="close"
                   variant="danger"
                   disabled={!preview.data}
                   loading={decide.isPending && decide.variables?.decision === 'reject'}
@@ -161,7 +167,7 @@ export default function RequestDecisionScreen() {
               </View>
             </View>
             {preview.data && !preview.data.canApprove ? (
-              <Text className="text-sm text-red-800">Yukarıdaki sorunlar varken onaylanamaz. Gerekçe yazıp reddedebilirsin.</Text>
+              <Text className="text-sm text-red-900">Yukarıdaki sorunlar varken onaylanamaz. Gerekçe yazıp reddedebilirsin.</Text>
             ) : null}
           </Card>
         </>
@@ -179,6 +185,21 @@ function describeApproval(data: DecisionResult): string {
   return `Plan yeni sürüme geçti (${versions}). ${open > 0 ? `Planda ${open} kişilik açık var.` : 'Planda açık yok.'} Çalışan sonucu ve gerekçeni görecek.`;
 }
 
+// Kararın kadroya etkisi: kaç kişilik yerin dolu olduğu halkayla ve yazıyla gösterilir.
+function StaffRing({ label, assigned, required }: { label: string; assigned: number; required: number }) {
+  const full = assigned >= required;
+  return (
+    <View className="items-center gap-1">
+      <Ring ratio={required > 0 ? assigned / required : 1} size={58} strokeWidth={7} color={full ? COLORS.brand500 : COLORS.flame500} trackColor={COLORS.ink200}>
+        <Text className="font-bold text-sm text-ink-900">
+          {assigned}/{required}
+        </Text>
+      </Ring>
+      <Text className="font-medium text-xs text-ink-500">{label}</Text>
+    </View>
+  );
+}
+
 function PreviewView({ preview }: { preview: RequestPreview }) {
   // Önizleme yalnızca kod döner; adı çalışan listesinden eklenir.
   const employees = useQuery({ queryKey: ['employees'], queryFn: () => api.getEmployees() });
@@ -188,12 +209,12 @@ function PreviewView({ preview }: { preview: RequestPreview }) {
   }
 
   return (
-    <View className="gap-3">
+    <View className="gap-4">
       {preview.issues.length > 0 ? (
         <Notice tone="danger" title="Onaylanamaz">
           <View className="gap-1">
             {preview.issues.map((issue) => (
-              <Text key={`${issue.employeeCode}-${issue.code}-${issue.message}`} className="text-sm text-red-800">
+              <Text key={`${issue.employeeCode}-${issue.code}-${issue.message}`} className="text-sm text-red-900">
                 • {describeEmployee(issue.employeeCode)}: {issue.message}
               </Text>
             ))}
@@ -203,32 +224,28 @@ function PreviewView({ preview }: { preview: RequestPreview }) {
         <Notice tone="success">Plan kurallarına uygun, onaylanabilir.</Notice>
       )}
 
-      <Card className="gap-3">
-        <Text className="text-base font-semibold text-ink-900">Etkilenen vardiyalar</Text>
+      <Card className="gap-4">
+        <SectionTitle icon="calendar">Etkilenen vardiyalar</SectionTitle>
         {preview.affectedShifts.length === 0 ? (
           <Text className="text-sm text-ink-500">Bu karar yayımlanmış plandaki hiçbir vardiyayı değiştirmiyor.</Text>
         ) : (
           preview.affectedShifts.map((shift) => {
             const missingAfter = Math.max(0, shift.required - shift.assignedAfter);
             return (
-              <View key={`${shift.shiftKey}-${shift.duty}`} className="gap-1 border-t border-ink-200 pt-3">
-                <Text className="text-sm font-semibold text-ink-900">
-                  {formatLongDay(dateKeyOf(shift.start))} · {formatRange(shift.start, shift.end)} · Görev {shift.duty}
-                </Text>
-                <View className="flex-row flex-wrap items-center gap-2">
-                  <Text className="text-base text-ink-700">
-                    Önce {shift.assignedBefore}/{shift.required}
-                  </Text>
-                  <Text className="text-base text-ink-500">→</Text>
-                  <Text className="text-base font-bold text-ink-900">
-                    Sonra {shift.assignedAfter}/{shift.required}
-                  </Text>
-                  {missingAfter > 0 ? (
-                    <Badge label={`${missingAfter} kişi eksik kalır`} tone="warning" />
-                  ) : (
-                    <Badge label="Eksik yok" tone="success" />
-                  )}
+              <View key={`${shift.shiftKey}-${shift.duty}`} className="flex-row flex-wrap items-center gap-4 rounded-xl bg-ink-50 p-3">
+                <View className="min-w-[240px] flex-1">
+                  <ShiftSummary start={shift.start} end={shift.end} duty={shift.duty} />
                 </View>
+                <View className="flex-row items-center gap-3">
+                  <StaffRing label="Önce" assigned={shift.assignedBefore} required={shift.required} />
+                  <Ionicons name="arrow-forward" size={20} color={COLORS.ink500} />
+                  <StaffRing label="Sonra" assigned={shift.assignedAfter} required={shift.required} />
+                </View>
+                {missingAfter > 0 ? (
+                  <Badge label={`${missingAfter} kişi eksik kalır`} tone="warning" icon="alert-circle" />
+                ) : (
+                  <Badge label="Eksik yok" tone="success" icon="checkmark-circle" />
+                )}
               </View>
             );
           })
@@ -236,12 +253,15 @@ function PreviewView({ preview }: { preview: RequestPreview }) {
       </Card>
 
       {preview.hours.length > 0 ? (
-        <Card className="gap-2">
-          <Text className="text-base font-semibold text-ink-900">Haftalık saat değişimi</Text>
+        <Card className="gap-3">
+          <SectionTitle icon="hourglass">Haftalık saat değişimi</SectionTitle>
           {preview.hours.map((item) => (
-            <Text key={item.employeeCode} className="text-sm text-ink-700">
-              {describeEmployee(item.employeeCode)}: {formatHours(item.before)} → {formatHours(item.after)}
-            </Text>
+            <View key={item.employeeCode} className="flex-row flex-wrap items-center justify-between gap-2">
+              <Text className="font-medium text-base text-ink-900">{describeEmployee(item.employeeCode)}</Text>
+              <Text className="text-base text-ink-700">
+                {formatHours(item.before)} → <Text className="font-bold text-ink-900">{formatHours(item.after)}</Text>
+              </Text>
+            </View>
           ))}
         </Card>
       ) : null}

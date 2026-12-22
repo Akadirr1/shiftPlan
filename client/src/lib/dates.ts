@@ -157,6 +157,12 @@ export function formatRange(start: string, end: string): string {
   return `${formatTime(start)} – ${formatDayMonth(endDay)} ${formatTime(end)}`;
 }
 
+// Dar yerler için kısa aralık: "08–20", dakika varsa "08.30–20"
+export function formatHourRange(start: string, end: string): string {
+  const [startText, endText] = [start, end].map((value) => formatTime(value).replace(/\.00$/, ''));
+  return `${startText}–${endText}`;
+}
+
 // "24 Aralık 00.00 – 25 Aralık 00.00" gibi gün bilgisiyle tam aralık
 export function formatFullRange(start: string, end: string): string {
   return `${formatDayMonth(dateKeyOf(start))} ${formatTime(start)} – ${formatDayMonth(dateKeyOf(end))} ${formatTime(end)}`;

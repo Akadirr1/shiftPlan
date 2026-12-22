@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type PlanningRules } from '@/api';
 import { QueryView } from '@/components/QueryView';
+import { Text } from '@/components/Text';
 import { Button, Card, Notice, Screen, SectionTitle, TextField } from '@/components/ui';
 import { compareLocal, parseDateInput, toDateInput } from '@/lib/dates';
 import { periodTargetText } from '@/lib/rules';
@@ -87,8 +88,8 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
   const serverFields = isApiError(save.error) ? save.error.fields : {};
 
   return (
-    <Card className="gap-4">
-      <SectionTitle>Saat kuralları</SectionTitle>
+    <Card className="gap-5 p-5">
+      <SectionTitle icon="hourglass">Saat kuralları</SectionTitle>
       <Text className="text-sm text-ink-500">
         Hedef bir amaçtır, üst sınır ise atamayı engeller. Üst sınır 48 ise 48 saat kabul edilir, 49 engellenir.
       </Text>
@@ -133,7 +134,7 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
       </View>
       {save.isError ? <Notice tone="danger" title="Kaydedilemedi">{errorMessage(save.error)}</Notice> : null}
       {saved ? <Notice tone="success" title="Kaydedildi">{periodTargetText(saved)}</Notice> : null}
-      <Button label="Kuralları kaydet" loading={save.isPending} onPress={handleSave} />
+      <Button label="Kuralları kaydet" icon="checkmark" loading={save.isPending} onPress={handleSave} />
     </Card>
   );
 }
@@ -174,15 +175,18 @@ function DutiesSection() {
   }
 
   return (
-    <Card className="gap-4">
-      <SectionTitle>Görevler</SectionTitle>
+    <Card className="gap-5 p-5">
+      <SectionTitle icon="briefcase">Görevler</SectionTitle>
       <QueryView query={duties}>
         {(list) => (
-          <View className="gap-1">
+          <View className="gap-2">
             {list.map((duty) => (
-              <Text key={duty.code} className="text-sm text-ink-700">
-                • <Text className="font-semibold">{duty.code}</Text> — {duty.name}
-              </Text>
+              <View key={duty.code} className="flex-row items-center gap-3 rounded-xl bg-ink-50 p-2.5">
+                <View className="h-9 min-w-[36px] items-center justify-center rounded-lg bg-brand-600 px-2">
+                  <Text className="font-bold text-base text-white">{duty.code}</Text>
+                </View>
+                <Text className="flex-1 font-medium text-base text-ink-900">{duty.name}</Text>
+              </View>
             ))}
           </View>
         )}
@@ -196,7 +200,7 @@ function DutiesSection() {
         </View>
       </View>
       {formError ? <Notice tone="danger">{formError}</Notice> : null}
-      <Button label="Görev ekle" variant="secondary" loading={create.isPending} onPress={handleAdd} />
+      <Button label="Görev ekle" icon="add" variant="secondary" loading={create.isPending} onPress={handleAdd} />
     </Card>
   );
 }

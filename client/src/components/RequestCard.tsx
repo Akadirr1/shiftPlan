@@ -1,25 +1,26 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import type { MyRequest, RequestStatus } from '@/api';
-import { dateKeyOf, formatFullRange, formatLongDay, formatRange, formatTimestamp } from '@/lib/dates';
+import type { MyRequest, MyShift, RequestStatus } from '@/api';
+import { formatTimestamp } from '@/lib/dates';
 import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL } from '@/lib/labels';
-import { Avatar, Badge, Card, type Tone } from './ui';
+import { COLORS } from '@/lib/theme';
+import { DateRangeTiles, ShiftSummary } from './ShiftSummary';
+import { Text } from './Text';
+import { Avatar, Badge, Card, IconTile, type IconName, type Tone } from './ui';
 
-export const STATUS_TONE: Record<RequestStatus, Tone> = {
-  Pending: 'warning',
-  Approved: 'success',
-  Rejected: 'danger',
+const STATUS_STYLE: Record<RequestStatus, { tone: Tone; icon: IconName }> = {
+  Pending: { tone: 'pending', icon: 'time' },
+  Approved: { tone: 'success', icon: 'checkmark-circle' },
+  Rejected: { tone: 'danger', icon: 'close-circle' },
 };
 
-function SwapLine({ label, start, end, duty }: { label: string; start: string; end: string; duty: string }) {
+function SwapSide({ label, shift }: { label: string; shift: MyShift }) {
   return (
-    <View className="min-w-[130px] flex-1">
-      <Text className="text-sm text-ink-500">{label}</Text>
-      <Text className="text-sm font-semibold text-ink-900">{formatLongDay(dateKeyOf(start))}</Text>
-      <Text className="text-sm text-ink-700">
-        {formatRange(start, end)} · Görev {duty}
-      </Text>
+    <View className="min-w-[230px] flex-1 gap-2 rounded-xl bg-ink-50 p-3">
+      <Text className="font-semibold text-sm text-ink-500">{label}</Text>
+      <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={shift.duty} />
     </View>
   );
 }
@@ -35,62 +36,55 @@ export function RequestCard({
   owner?: { fullName: string; code: string };
   footer?: ReactNode;
 }) {
+  const status = STATUS_STYLE[request.status];
   const approved = request.status === 'Approved';
+  const typeText = `${REQUEST_TYPE_LABEL[request.requestType]} talebi`;
   return (
-    <Card className="gap-2">
-      <View className="flex-row flex-wrap items-center justify-between gap-2">
-        <Text className="text-sm font-semibold text-ink-500">{REQUEST_TYPE_LABEL[request.requestType]} talebi</Text>
-        <Badge label={REQUEST_STATUS_LABEL[request.status]} tone={STATUS_TONE[request.status]} />
-      </View>
-
-      {owner ? (
-        <View className="flex-row items-center gap-2">
-          <Avatar fullName={owner.fullName} code={owner.code} size="sm" />
-          <Text className="flex-1 text-base font-bold text-ink-900">
-            {owner.fullName} <Text className="font-normal text-ink-500">{owner.code}</Text>
+    <Card className="gap-4">
+      <View className="flex-row items-center gap-3">
+        {owner ? (
+          <Avatar fullName={owner.fullName} code={owner.code} />
+        ) : (
+          <IconTile icon={request.requestType === 'Leave' ? 'calendar' : 'swap-horizontal'} />
+        )}
+        <View className="flex-1">
+          <Text className="font-bold text-lg text-ink-900">{owner ? owner.fullName : typeText}</Text>
+          <Text className="text-sm text-ink-500">
+            {owner ? `${typeText} · ${owner.code} · ` : ''}
+            {formatTimestamp(request.createdAt)}
           </Text>
         </View>
-      ) : null}
+        <Badge label={REQUEST_STATUS_LABEL[request.status]} tone={status.tone} icon={status.icon} />
+      </View>
 
       {request.requestType === 'Leave' && request.start && request.end ? (
-        <Text className={owner ? 'text-base text-ink-900' : 'text-lg font-bold text-ink-900'}>
-          {formatFullRange(request.start, request.end)}
-        </Text>
+        <View className="rounded-xl bg-ink-50 p-3">
+          <DateRangeTiles start={request.start} end={request.end} />
+        </View>
       ) : null}
 
       {request.swap ? (
-        <View className="flex-row flex-wrap gap-4 py-1">
-          {request.swap.myShift ? (
-            <SwapLine
-              label="Verilen vardiya"
-              start={request.swap.myShift.start}
-              end={request.swap.myShift.end}
-              duty={request.swap.myShift.duty}
-            />
-          ) : null}
+        <View className="flex-row flex-wrap gap-2">
+          {request.swap.myShift ? <SwapSide label="Verilen vardiya" shift={request.swap.myShift} /> : null}
           {request.swap.otherShift ? (
-            <SwapLine
-              label={`Alınan vardiya (${request.swap.otherEmployeeCode})`}
-              start={request.swap.otherShift.start}
-              end={request.swap.otherShift.end}
-              duty={request.swap.otherShift.duty}
-            />
+            <SwapSide label={`Alınan vardiya (${request.swap.otherEmployeeCode})`} shift={request.swap.otherShift} />
           ) : null}
         </View>
       ) : null}
 
-      <Text className="text-sm text-ink-500">Gönderildi: {formatTimestamp(request.createdAt)}</Text>
-
       {request.decision ? (
-        <View className={`mt-1 gap-0.5 border-l-4 py-1 pl-3 ${approved ? 'border-brand-600' : 'border-red-600'}`}>
-          <Text className="text-sm text-ink-500">
-            Yöneticinin gerekçesi{request.decision.decidedBy ? ` (${request.decision.decidedBy})` : ''}
-          </Text>
-          <Text className="text-base text-ink-900">{request.decision.reason}</Text>
-          <Text className="text-sm text-ink-500">Karar: {formatTimestamp(request.decision.decidedAt)}</Text>
+        <View className={`flex-row gap-3 rounded-xl p-3 ${approved ? 'bg-brand-50' : 'bg-red-50'}`}>
+          <Ionicons name="chatbubble-ellipses" size={20} color={approved ? COLORS.brand600 : COLORS.red700} />
+          <View className="flex-1 gap-0.5">
+            <Text className="font-semibold text-sm text-ink-700">
+              Yöneticinin gerekçesi{request.decision.decidedBy ? ` (${request.decision.decidedBy})` : ''}
+            </Text>
+            <Text className="text-base text-ink-900">{request.decision.reason}</Text>
+            <Text className="text-sm text-ink-500">Karar: {formatTimestamp(request.decision.decidedAt)}</Text>
+          </View>
         </View>
       ) : request.status === 'Pending' ? (
-        <Text className="text-sm text-amber-900">
+        <Text className="text-sm text-ink-700">
           {owner ? 'Karar bekliyor. Karara kadar yayımlanmış plan değişmez.' : 'Yöneticinin kararı bekleniyor. Karara kadar planın değişmez.'}
         </Text>
       ) : null}

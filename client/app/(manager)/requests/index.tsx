@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type DecisionResult, type ManagerAbsence } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { QueryView } from '@/components/QueryView';
 import { RequestCard } from '@/components/RequestCard';
 import { ShiftSummary } from '@/components/ShiftSummary';
-import { Badge, Button, Card, EmptyState, Notice, Screen, Segmented } from '@/components/ui';
+import { Text } from '@/components/Text';
+import { Avatar, Badge, Button, Card, EmptyState, Notice, Screen, Segmented } from '@/components/ui';
 import { formatTimestamp } from '@/lib/dates';
 import { ABSENCE_STATUS_LABEL } from '@/lib/labels';
 
@@ -21,22 +22,28 @@ export default function ManagerRequestsScreen() {
 
   return (
     <Screen>
-      <Segmented
-        value={section}
-        onChange={setSection}
-        options={[
-          { value: 'requests', label: 'İzin ve takas' },
-          { value: 'absences', label: 'Devamsızlık' },
-        ]}
-      />
-      <Segmented
-        value={statusFilter}
-        onChange={setStatusFilter}
-        options={[
-          { value: 'pending', label: section === 'requests' ? 'Bekleyenler' : 'Doğrulanmayanlar' },
-          { value: 'all', label: 'Tümü' },
-        ]}
-      />
+      <View className="flex-row flex-wrap gap-3">
+        <View className="min-w-[280px] flex-1">
+          <Segmented
+            value={section}
+            onChange={setSection}
+            options={[
+              { value: 'requests', label: 'İzin ve takas' },
+              { value: 'absences', label: 'Devamsızlık' },
+            ]}
+          />
+        </View>
+        <View className="min-w-[280px] flex-1">
+          <Segmented
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: 'pending', label: section === 'requests' ? 'Bekleyenler' : 'Doğrulanmayanlar' },
+              { value: 'all', label: 'Tümü' },
+            ]}
+          />
+        </View>
+      </View>
       {section === 'requests' ? <RequestList statusFilter={statusFilter} /> : <AbsenceList statusFilter={statusFilter} />}
     </Screen>
   );
@@ -55,13 +62,14 @@ function RequestList({ statusFilter }: { statusFilter: StatusFilter }) {
       isEmpty={(list) => list.length === 0}
       empty={
         <EmptyState
+          icon="file-tray-outline"
           title={statusFilter === 'pending' ? 'Bekleyen talep yok' : 'Henüz talep yok'}
           description="Çalışanlar izin veya takas isteyince burada görünür."
         />
       }
     >
       {(list) => (
-        <View className="gap-3">
+        <View className="gap-4">
           {list.map((request) => (
             <RequestCard
               key={request.id}
@@ -69,10 +77,10 @@ function RequestList({ statusFilter }: { statusFilter: StatusFilter }) {
               owner={{ fullName: request.fullName, code: request.employeeCode }}
               footer={
                 request.status === 'Pending' ? (
-                  <View className="mt-1 self-start">
+                  <View className="self-start">
                     <Button
                       label="Etkisini gör ve karar ver"
-                      variant="secondary"
+                      icon="git-compare-outline"
                       compact
                       onPress={() => router.push(`/(manager)/requests/${request.id}` as Href)}
                     />
@@ -133,31 +141,39 @@ function AbsenceList({ statusFilter }: { statusFilter: StatusFilter }) {
         isEmpty={(list) => list.length === 0}
         empty={
           <EmptyState
+            icon="checkmark-done-outline"
             title={statusFilter === 'pending' ? 'Doğrulanmayı bekleyen bildirim yok' : 'Henüz devamsızlık bildirimi yok'}
             description="Çalışan gelemeyeceği vardiyayı bildirince burada görünür."
           />
         }
       >
         {(list) => (
-          <View className="gap-3">
+          <View className="gap-4">
             {list.map((absence) => (
-              <Card key={absence.id} className="gap-3">
-                <View className="flex-row flex-wrap items-center justify-between gap-2">
-                  <Text className="text-base font-semibold text-ink-900">
-                    {absence.fullName} · {absence.employeeCode}
-                  </Text>
-                  <Badge label={ABSENCE_STATUS_LABEL[absence.status]} tone={absence.status === 'Reported' ? 'warning' : 'success'} />
+              <Card key={absence.id} className="gap-4">
+                <View className="flex-row items-center gap-3">
+                  <Avatar fullName={absence.fullName} code={absence.employeeCode} />
+                  <View className="flex-1">
+                    <Text className="font-bold text-lg text-ink-900">{absence.fullName}</Text>
+                    <Text className="text-sm text-ink-500">
+                      {absence.employeeCode} · {formatTimestamp(absence.reportedAt)} tarihinde bildirdi
+                    </Text>
+                  </View>
+                  <Badge
+                    label={ABSENCE_STATUS_LABEL[absence.status]}
+                    tone={absence.status === 'Reported' ? 'pending' : 'success'}
+                    icon={absence.status === 'Reported' ? 'time' : 'checkmark-circle'}
+                  />
                 </View>
-                <ShiftSummary start={absence.start} end={absence.end} duty={absence.duty} showDay />
-                <Text className="text-xs text-ink-500">Bildirildi: {formatTimestamp(absence.reportedAt)}</Text>
+                <ShiftSummary start={absence.start} end={absence.end} duty={absence.duty} />
                 {absence.status === 'Reported' ? (
                   <>
-                    <Text className="text-sm text-amber-900">
+                    <Text className="font-medium text-sm text-flame-700">
                       Doğrulanırsa kişi bu vardiyadan çıkar
                       {absence.openIfVerified > 0 ? ` ve Görev ${absence.duty} için ${absence.openIfVerified} kişilik açık olur.` : '.'}
                     </Text>
-                    <View className="mt-1 self-start">
-                      <Button label="Devamsızlığı doğrula" variant="secondary" compact onPress={() => setPending(absence)} />
+                    <View className="self-start">
+                      <Button label="Devamsızlığı doğrula" icon="checkmark" compact onPress={() => setPending(absence)} />
                     </View>
                   </>
                 ) : null}

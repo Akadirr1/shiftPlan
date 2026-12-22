@@ -1,20 +1,24 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Children, isValidElement, type ComponentProps, type ReactNode } from 'react';
+import { Children, isValidElement, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
-  Text,
   TextInput,
   View,
   type TextInputProps,
 } from 'react-native';
 
-export type IconName = ComponentProps<typeof Ionicons>['name'];
-export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'brand';
+import { CARD_SHADOW, COLORS } from '@/lib/theme';
+import { useWide } from '@/lib/useWide';
+import { Text } from './Text';
 
-// Sayfa iskeleti: geniş ekranda içerik ortada sınırlı genişlikte durur, telefonda tam genişlik.
+export type IconName = ComponentProps<typeof Ionicons>['name'];
+export type Tone = 'neutral' | 'success' | 'warning' | 'pending' | 'danger' | 'brand';
+
+// Sayfa iskeleti. Telefonda başlığın koyu yeşili içeriğin arkasında biraz devam eder,
+// ilk kart onun üstüne biner. Geniş ekranda başlık açık renk olduğu için bu bant yoktur.
 export function Screen({
   children,
   refreshing,
@@ -26,64 +30,101 @@ export function Screen({
   onRefresh?: () => void;
   wide?: boolean;
 }) {
+  const isWideScreen = useWide();
   return (
     <ScrollView
-      className="flex-1 bg-ink-100"
-      contentContainerClassName="px-4 pb-10 pt-4"
+      className="flex-1 bg-page"
+      contentContainerClassName={isWideScreen ? 'px-8 pb-12 pt-1' : 'px-4 pb-10 pt-1'}
       keyboardShouldPersistTaps="handled"
       refreshControl={
         onRefresh ? <RefreshControl refreshing={refreshing ?? false} onRefresh={onRefresh} /> : undefined
       }
     >
-      <View className={`w-full self-center gap-4 ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>{children}</View>
+      {isWideScreen ? null : <View className="absolute -top-[600px] left-0 right-0 h-[652px] rounded-b-3xl bg-brand-900" />}
+      <View className="w-full max-w-6xl self-center">
+        <View className={`w-full gap-5 ${wide ? '' : 'max-w-4xl'}`}>{children}</View>
+      </View>
     </ScrollView>
   );
 }
 
-export function Title({ children, subtitle }: { children: ReactNode; subtitle?: ReactNode }) {
+export function SectionTitle({ children, right, icon }: { children: ReactNode; right?: ReactNode; icon?: IconName }) {
   return (
-    <View className="gap-1">
-      <Text className="text-2xl font-bold text-ink-900">{children}</Text>
-      {subtitle ? <Text className="text-sm text-ink-500">{subtitle}</Text> : null}
-    </View>
-  );
-}
-
-export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
-  return (
-    <View className="flex-row items-center justify-between gap-2 px-1">
-      <Text className="text-base font-bold text-ink-900">{children}</Text>
+    <View className="flex-row items-center justify-between gap-3">
+      <View className="flex-1 flex-row items-center gap-2.5">
+        {icon ? <IconTile icon={icon} size="sm" /> : null}
+        <Text accessibilityRole="header" className="flex-1 font-bold text-lg text-ink-900">
+          {children}
+        </Text>
+      </View>
       {right}
     </View>
   );
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <View className={`rounded-xl border border-ink-200 bg-white p-4 ${className}`}>{children}</View>;
+  return (
+    <View style={CARD_SHADOW} className={`rounded-2xl bg-white p-4 ${className}`}>
+      {children}
+    </View>
+  );
 }
 
 // Satırları tek beyaz panelde, aralarında ince çizgiyle gösterir (gruplu liste).
 export function Panel({ children }: { children: ReactNode }) {
   const items = Children.toArray(children);
   return (
-    <View className="overflow-hidden rounded-xl border border-ink-200 bg-white">
-      {items.map((child, index) => (
-        <View key={isValidElement(child) && child.key !== null ? child.key : index} className={index > 0 ? 'border-t border-ink-100' : ''}>
-          {child}
-        </View>
-      ))}
+    <View style={CARD_SHADOW} className="rounded-2xl bg-white">
+      <View className="overflow-hidden rounded-2xl">
+        {items.map((child, index) => (
+          <View key={isValidElement(child) && child.key !== null ? child.key : index} className={index > 0 ? 'border-t border-ink-100' : ''}>
+            {child}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
 
-const AVATAR_COLORS = [
-  'bg-emerald-100 text-emerald-800',
-  'bg-amber-100 text-amber-800',
-  'bg-rose-100 text-rose-800',
-  'bg-orange-100 text-orange-800',
-  'bg-lime-100 text-lime-800',
-  'bg-stone-200 text-stone-800',
-];
+const TILE_STYLES: Record<Tone, { box: string; icon: string }> = {
+  neutral: { box: 'bg-ink-100', icon: COLORS.ink700 },
+  success: { box: 'bg-brand-100', icon: COLORS.brand700 },
+  brand: { box: 'bg-brand-600', icon: COLORS.white },
+  pending: { box: 'bg-sun-400', icon: COLORS.ink900 },
+  warning: { box: 'bg-flame-500', icon: COLORS.white },
+  danger: { box: 'bg-red-100', icon: COLORS.red700 },
+};
+
+// Renkli kare içinde ikon. Yanındaki yazıyı destekler, tek başına anlam taşımaz.
+export function IconTile({ icon, tone = 'success', size = 'md' }: { icon: IconName; tone?: Tone; size?: 'sm' | 'md' }) {
+  const style = TILE_STYLES[tone];
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className={`items-center justify-center ${size === 'sm' ? 'h-8 w-8 rounded-lg' : 'h-11 w-11 rounded-xl'} ${style.box}`}
+    >
+      <Ionicons name={icon} size={size === 'sm' ? 17 : 22} color={style.icon} />
+    </View>
+  );
+}
+
+// Tek sayıyı öne çıkaran kutu: ikon, büyük değer, açıklama.
+export function StatTile({ icon, value, label, tone = 'success' }: { icon: IconName; value: string; label: string; tone?: Tone }) {
+  return (
+    <Card className="flex-1 gap-2 p-3">
+      <IconTile icon={icon} tone={tone} size="sm" />
+      <View>
+        <Text className="font-display text-2xl text-ink-900" numberOfLines={1} adjustsFontSizeToFit>
+          {value}
+        </Text>
+        <Text className="font-medium text-xs text-ink-500">{label}</Text>
+      </View>
+    </Card>
+  );
+}
+
+const AVATAR_COLORS = ['#0f7b52', '#b8430d', '#9c2f58', '#7a5600', '#46701f', '#704733', '#0d6f70'];
 
 function initialsOf(fullName: string): string {
   const words = fullName.trim().split(/\s+/);
@@ -93,37 +134,45 @@ function initialsOf(fullName: string): string {
 }
 
 // Kişinin baş harfleri. Renk koda göre sabittir, aynı kişi her ekranda aynı renkte görünür.
-export function Avatar({ fullName, code, size = 'md' }: { fullName: string; code: string; size?: 'sm' | 'md' }) {
+export function Avatar({ fullName, code, size = 'md' }: { fullName: string; code: string; size?: 'sm' | 'md' | 'lg' }) {
   const colorIndex = [...code].reduce((sum, character) => sum + character.charCodeAt(0), 0) % AVATAR_COLORS.length;
-  const box = size === 'sm' ? 'h-8 w-8' : 'h-10 w-10';
-  const [background, text] = AVATAR_COLORS[colorIndex].split(' ');
+  const box = { sm: 'h-8 w-8', md: 'h-11 w-11', lg: 'h-16 w-16' }[size];
+  const text = { sm: 'text-xs', md: 'text-base', lg: 'text-xl' }[size];
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no" className={`${box} items-center justify-center rounded-full ${background}`}>
-      <Text className={`${size === 'sm' ? 'text-xs' : 'text-sm'} font-bold ${text}`}>{initialsOf(fullName)}</Text>
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ backgroundColor: AVATAR_COLORS[colorIndex] }}
+      className={`${box} items-center justify-center rounded-full`}
+    >
+      <Text className={`font-bold text-white ${text}`}>{initialsOf(fullName)}</Text>
     </View>
   );
 }
 
-// Doluluk çubuğu: tamamsa yeşil, eksikse amber.
+// Doluluk çubuğu: tamamsa yeşil, eksikse turuncu.
 export function ProgressBar({ value, total }: { value: number; total: number }) {
   const ratio = total > 0 ? Math.min(value / total, 1) : 0;
   return (
-    <View className="h-1.5 overflow-hidden rounded-full bg-ink-100">
-      <View className={`h-full rounded-full ${ratio >= 1 ? 'bg-brand-600' : 'bg-amber-500'}`} style={{ width: `${ratio * 100}%` }} />
+    <View className="h-2 overflow-hidden rounded-full bg-ink-100">
+      <View className={`h-full rounded-full ${ratio >= 1 ? 'bg-brand-500' : 'bg-flame-500'}`} style={{ width: `${ratio * 100}%` }} />
     </View>
   );
 }
 
 const BUTTON_STYLES = {
-  primary: { box: 'bg-brand-700 active:bg-brand-800', text: 'text-white', spinner: '#ffffff' },
-  secondary: { box: 'border border-ink-300 bg-white active:bg-ink-100', text: 'text-ink-900', spinner: '#18181b' },
-  danger: { box: 'bg-red-700 active:bg-red-800', text: 'text-white', spinner: '#ffffff' },
-  ghost: { box: 'active:bg-brand-50', text: 'text-brand-700', spinner: '#1c5c3b' },
+  primary: { box: 'bg-brand-600 hover:bg-brand-700 active:bg-brand-800', text: 'text-white', content: COLORS.white },
+  secondary: { box: 'border border-ink-300 bg-white hover:border-brand-500 hover:bg-brand-50 active:bg-brand-100', text: 'text-ink-900', content: COLORS.brand700 },
+  sun: { box: 'bg-sun-400 hover:bg-sun-500 active:bg-sun-500', text: 'text-ink-900', content: COLORS.ink900 },
+  glass: { box: 'border border-white/30 bg-white/10 hover:bg-white/20 active:bg-white/20', text: 'text-white', content: COLORS.white },
+  danger: { box: 'bg-red-700 hover:bg-red-800 active:bg-red-800', text: 'text-white', content: COLORS.white },
+  ghost: { box: 'hover:bg-brand-50 active:bg-brand-50', text: 'text-brand-700', content: COLORS.brand700 },
 };
 
 export function Button({
   label,
   onPress,
+  icon,
   variant = 'primary',
   loading = false,
   disabled = false,
@@ -132,6 +181,7 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
+  icon?: IconName;
   variant?: keyof typeof BUTTON_STYLES;
   loading?: boolean;
   disabled?: boolean;
@@ -147,10 +197,11 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       onPress={onPress}
-      className={`flex-row items-center justify-center gap-2 rounded-lg ${compact ? 'min-h-[40px] px-3 py-2' : 'min-h-[48px] px-4 py-3'} ${style.box} ${isDisabled ? 'opacity-40' : ''}`}
+      className={`flex-row items-center justify-center gap-2 rounded-xl ${compact ? 'min-h-[40px] px-3.5 py-2' : 'min-h-[50px] px-5 py-3'} ${style.box} ${isDisabled ? 'opacity-45' : ''}`}
     >
-      {loading ? <ActivityIndicator size="small" color={style.spinner} /> : null}
-      <Text className={`font-semibold ${compact ? 'text-sm' : 'text-base'} ${style.text}`}>{label}</Text>
+      {loading ? <ActivityIndicator size="small" color={style.content} /> : null}
+      {icon && !loading ? <Ionicons name={icon} size={compact ? 17 : 20} color={style.content} /> : null}
+      <Text className={`shrink text-center font-semibold ${compact ? 'text-sm' : 'text-base'} ${style.text}`}>{label}</Text>
     </Pressable>
   );
 }
@@ -159,11 +210,13 @@ export function IconButton({
   icon,
   onPress,
   accessibilityLabel,
+  color = COLORS.ink700,
   disabled = false,
 }: {
   icon: IconName;
   onPress: () => void;
   accessibilityLabel: string;
+  color?: string;
   disabled?: boolean;
 }) {
   return (
@@ -173,9 +226,9 @@ export function IconButton({
       disabled={disabled}
       onPress={onPress}
       hitSlop={6}
-      className={`h-10 w-10 items-center justify-center rounded-lg active:bg-ink-100 ${disabled ? 'opacity-30' : ''}`}
+      className={`h-10 w-10 items-center justify-center rounded-xl hover:bg-ink-100 active:bg-ink-100 ${disabled ? 'opacity-30' : ''}`}
     >
-      <Ionicons name={icon} size={20} color="#3f3f46" />
+      <Ionicons name={icon} size={20} color={color} />
     </Pressable>
   );
 }
@@ -184,19 +237,31 @@ export function TextField({
   label,
   error,
   hint,
+  onFocus,
+  onBlur,
   ...inputProps
 }: TextInputProps & { label: string; error?: string | null; hint?: string }) {
+  const [focused, setFocused] = useState(false);
+  const borderClass = error ? 'border-red-600 bg-white' : focused ? 'border-brand-600 bg-white' : 'border-ink-200 bg-ink-50';
   return (
-    <View className="gap-1">
-      <Text className="text-sm font-medium text-ink-700">{label}</Text>
+    <View className="gap-1.5">
+      <Text className="font-semibold text-sm text-ink-700">{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor="#a1a1aa"
-        className={`rounded-lg border bg-white px-3 py-3 text-base text-ink-900 ${error ? 'border-red-600' : 'border-ink-300'}`}
+        placeholderTextColor={COLORS.ink400}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        className={`min-h-[50px] rounded-xl border-2 px-3.5 py-2.5 font-medium text-base text-ink-900 outline-none ${borderClass}`}
         {...inputProps}
       />
       {error ? (
-        <Text className="text-sm text-red-700">{error}</Text>
+        <Text className="font-medium text-sm text-red-700">{error}</Text>
       ) : hint ? (
         <Text className="text-xs text-ink-500">{hint}</Text>
       ) : null}
@@ -204,57 +269,84 @@ export function TextField({
   );
 }
 
-const BADGE_STYLES: Record<Tone, string> = {
-  neutral: 'bg-ink-100 text-ink-700',
-  success: 'bg-brand-50 text-brand-800',
-  warning: 'bg-amber-100 text-amber-900',
-  danger: 'bg-red-100 text-red-800',
-  brand: 'bg-brand-700 text-white',
+const BADGE_STYLES: Record<Tone, { box: string; text: string; icon: string }> = {
+  neutral: { box: 'bg-ink-100', text: 'text-ink-700', icon: COLORS.ink700 },
+  success: { box: 'bg-brand-100', text: 'text-brand-800', icon: COLORS.brand700 },
+  pending: { box: 'bg-sun-200', text: 'text-sun-900', icon: COLORS.sun700 },
+  warning: { box: 'bg-flame-100', text: 'text-flame-900', icon: COLORS.flame700 },
+  danger: { box: 'bg-red-100', text: 'text-red-800', icon: COLORS.red700 },
+  brand: { box: 'bg-brand-600', text: 'text-white', icon: COLORS.white },
 };
 
 // Durum etiketi. Anlamı her zaman yazı taşır, renk yalnızca destek (NFR-05).
-export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
-  const [background, text] = BADGE_STYLES[tone].split(' ');
+export function Badge({ label, tone = 'neutral', icon }: { label: string; tone?: Tone; icon?: IconName }) {
+  const style = BADGE_STYLES[tone];
   return (
-    <View className={`self-start rounded-md px-2 py-0.5 ${background}`}>
-      <Text className={`text-xs font-semibold ${text}`}>{label}</Text>
+    <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${style.box}`}>
+      {icon ? <Ionicons name={icon} size={13} color={style.icon} /> : null}
+      <Text className={`font-semibold text-xs ${style.text}`}>{label}</Text>
     </View>
   );
 }
 
-const NOTICE_STYLES: Record<Tone, { box: string; title: string; text: string }> = {
-  neutral: { box: 'border-ink-300 bg-ink-100', title: 'text-ink-900', text: 'text-ink-700' },
-  success: { box: 'border-brand-600 bg-brand-50', title: 'text-brand-800', text: 'text-brand-800' },
-  warning: { box: 'border-amber-500 bg-amber-50', title: 'text-amber-900', text: 'text-amber-900' },
-  danger: { box: 'border-red-600 bg-red-50', title: 'text-red-800', text: 'text-red-800' },
-  brand: { box: 'border-brand-600 bg-brand-50', title: 'text-brand-800', text: 'text-brand-800' },
+const NOTICE_STYLES: Record<Tone, { box: string; title: string; text: string; icon: IconName; iconColor: string }> = {
+  neutral: { box: 'bg-ink-200', title: 'text-ink-900', text: 'text-ink-700', icon: 'information-circle', iconColor: COLORS.ink700 },
+  success: { box: 'bg-brand-100', title: 'text-brand-900', text: 'text-brand-800', icon: 'checkmark-circle', iconColor: COLORS.brand600 },
+  brand: { box: 'bg-brand-100', title: 'text-brand-900', text: 'text-brand-800', icon: 'information-circle', iconColor: COLORS.brand600 },
+  pending: { box: 'bg-sun-100', title: 'text-sun-900', text: 'text-sun-900', icon: 'time', iconColor: COLORS.sun700 },
+  warning: { box: 'bg-flame-100', title: 'text-flame-900', text: 'text-flame-900', icon: 'alert-circle', iconColor: COLORS.flame600 },
+  danger: { box: 'bg-red-100', title: 'text-red-900', text: 'text-red-900', icon: 'close-circle', iconColor: COLORS.red700 },
 };
 
-// Uyarı: solda renkli şerit, başlık ve metin. Renk tek başına anlam taşımaz (NFR-05).
+// Uyarı kutusu: ikon, başlık ve metin. Renk tek başına anlam taşımaz (NFR-05).
 export function Notice({ tone = 'neutral', title, children }: { tone?: Tone; title?: string; children?: ReactNode }) {
   const style = NOTICE_STYLES[tone];
   return (
-    <View accessibilityRole="alert" className={`gap-1 rounded-lg border-l-4 px-3 py-3 ${style.box}`}>
-      {title ? <Text className={`font-bold ${style.title}`}>{title}</Text> : null}
-      {typeof children === 'string' ? <Text className={`text-sm ${style.text}`}>{children}</Text> : children}
+    <View accessibilityRole="alert" className={`flex-row gap-3 rounded-2xl px-4 py-3.5 ${style.box}`}>
+      <Ionicons name={style.icon} size={22} color={style.iconColor} />
+      <View className="flex-1 gap-1">
+        {title ? <Text className={`font-bold text-base ${style.title}`}>{title}</Text> : null}
+        {typeof children === 'string' ? <Text className={`text-sm ${style.text}`}>{children}</Text> : children}
+      </View>
     </View>
   );
 }
 
 export function LoadingState({ label = 'Yükleniyor…' }: { label?: string }) {
   return (
-    <View className="flex-row items-center gap-3 py-8">
-      <ActivityIndicator size="small" color="#1c5c3b" />
-      <Text className="text-ink-500">{label}</Text>
+    <Card className="flex-row items-center justify-center gap-3 py-8">
+      <ActivityIndicator size="small" color={COLORS.brand600} />
+      <Text className="font-medium text-base text-ink-500">{label}</Text>
+    </Card>
+  );
+}
+
+function StateIcon({ icon, danger = false }: { icon: IconName; danger?: boolean }) {
+  return (
+    <View className={`mb-2 h-20 w-20 items-center justify-center rounded-full ${danger ? 'bg-red-50' : 'bg-brand-50'}`}>
+      <View className={`h-14 w-14 items-center justify-center rounded-full ${danger ? 'bg-red-100' : 'bg-brand-100'}`}>
+        <Ionicons name={icon} size={28} color={danger ? COLORS.red700 : COLORS.brand600} />
+      </View>
     </View>
   );
 }
 
-export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon = 'calendar-clear-outline',
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  icon?: IconName;
+}) {
   return (
-    <Card className="items-center gap-1 py-8">
-      <Text className="text-center text-base font-semibold text-ink-900">{title}</Text>
-      {description ? <Text className="text-center text-sm text-ink-500">{description}</Text> : null}
+    <Card className="items-center gap-1 px-6 py-8">
+      <StateIcon icon={icon} />
+      <Text className="text-center font-bold text-lg text-ink-900">{title}</Text>
+      {description ? <Text className="max-w-md text-center text-sm text-ink-500">{description}</Text> : null}
       {action ? <View className="mt-3">{action}</View> : null}
     </Card>
   );
@@ -262,30 +354,33 @@ export function EmptyState({ title, description, action }: { title: string; desc
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <Card className="items-center gap-1 py-8">
-      <Text className="text-center text-base font-semibold text-red-800">Veriler yüklenemedi</Text>
+    <Card className="items-center gap-1 px-6 py-8">
+      <StateIcon icon="cloud-offline-outline" danger />
+      <Text className="text-center font-bold text-lg text-red-800">Veriler yüklenemedi</Text>
       <Text className="text-center text-sm text-ink-500">{message}</Text>
       {onRetry ? (
         <View className="mt-3">
-          <Button label="Tekrar dene" variant="secondary" compact onPress={onRetry} />
+          <Button label="Tekrar dene" icon="refresh" variant="secondary" compact onPress={onRetry} />
         </View>
       ) : null}
     </Card>
   );
 }
 
-// Gri ray üzerinde beyaz seçili parça: hangi görünümde olunduğu yazının kalınlığıyla da belli.
+// Seçili parça koyu yeşil dolgu ve beyaz yazıyla ayrılır. inset: kart içindeki formlarda gölgesiz, gri zeminli.
 export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  inset = false,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  inset?: boolean;
 }) {
   return (
-    <View accessibilityRole="tablist" className="flex-row rounded-lg bg-ink-200 p-1">
+    <View accessibilityRole="tablist" style={inset ? undefined : CARD_SHADOW} className={`flex-row gap-1 rounded-2xl p-1.5 ${inset ? 'bg-ink-100' : 'bg-white'}`}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -294,9 +389,9 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            className={`flex-1 items-center rounded-md px-2 py-2 ${selected ? 'bg-white shadow-sm' : 'active:bg-ink-100'}`}
+            className={`min-h-[42px] flex-1 items-center justify-center rounded-xl px-2 py-2 ${selected ? 'bg-brand-700' : 'hover:bg-brand-50 active:bg-brand-50'}`}
           >
-            <Text className={`text-sm ${selected ? 'font-bold text-ink-900' : 'font-semibold text-ink-500'}`}>{option.label}</Text>
+            <Text className={`text-center text-sm ${selected ? 'font-bold text-white' : 'font-semibold text-ink-500'}`}>{option.label}</Text>
           </Pressable>
         );
       })}
@@ -310,23 +405,10 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      className={`min-h-[40px] flex-row items-center gap-1.5 rounded-lg border px-3 ${selected ? 'border-brand-700 bg-brand-700' : 'border-ink-300 bg-white active:bg-ink-100'}`}
+      className={`min-h-[42px] flex-row items-center gap-1.5 rounded-full border-2 px-4 ${selected ? 'border-brand-600 bg-brand-600' : 'border-ink-200 bg-white hover:border-brand-300 active:bg-ink-100'}`}
     >
-      {selected ? <Ionicons name="checkmark" size={16} color="#ffffff" /> : null}
-      <Text className={`text-sm font-semibold ${selected ? 'text-white' : 'text-ink-700'}`}>{label}</Text>
+      <Ionicons name={selected ? 'checkmark-circle' : 'add-circle-outline'} size={18} color={selected ? COLORS.white : COLORS.ink500} />
+      <Text className={`font-semibold text-sm ${selected ? 'text-white' : 'text-ink-700'}`}>{label}</Text>
     </Pressable>
-  );
-}
-
-export function Row({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <View className="flex-row flex-wrap justify-between gap-2 py-1">
-      <Text className="text-sm text-ink-500">{label}</Text>
-      {typeof value === 'string' || typeof value === 'number' ? (
-        <Text className="text-sm font-medium text-ink-900">{value}</Text>
-      ) : (
-        value
-      )}
-    </View>
   );
 }

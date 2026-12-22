@@ -22,12 +22,6 @@ export default function MyRequestsScreen() {
 
   return (
     <Screen refreshing={requests.isRefetching} onRefresh={() => void requests.refetch()}>
-      <View className="flex-row flex-wrap gap-2">
-        <View className="flex-1">
-          <Button label="İzin iste" onPress={() => router.push('/(employee)/requests/leave')} />
-        </View>
-      </View>
-
       <Segmented
         value={filter}
         onChange={setFilter}
@@ -37,6 +31,7 @@ export default function MyRequestsScreen() {
           { value: 'decided', label: 'Sonuçlanan' },
         ]}
       />
+      <Button label="İzin iste" icon="add" onPress={() => router.push('/(employee)/requests/leave')} />
 
       <QueryView
         query={requests}
@@ -44,12 +39,13 @@ export default function MyRequestsScreen() {
         empty={
           <EmptyState
             title={filter === 'all' ? 'Henüz talebin yok' : 'Bu grupta talep yok'}
+            icon="document-text-outline"
             description="İzin veya takas istediğinde durumunu burada izlersin."
           />
         }
       >
         {(list) => (
-          <View className="gap-3">
+          <View className="gap-4">
             {list
               .filter((request) => matches(request, filter))
               .map((request) => (

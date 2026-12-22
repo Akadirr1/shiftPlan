@@ -37,7 +37,7 @@ export default function NewEmployeeScreen() {
 
   return (
     <Screen>
-      <Card>
+      <Card className="p-5">
         <EmployeeForm
           submitLabel="Çalışanı kaydet"
           submitting={create.isPending}

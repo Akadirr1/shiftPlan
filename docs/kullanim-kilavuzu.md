@@ -2,7 +2,9 @@
 
 Bu kılavuz, uygulamayı ilk kez açan bir görevlinin ve yöneticinin hangi ekranda ne yapacağını anlatır. Kurulum için [README](../README.md) dosyasına bak.
 
-Uygulama tarayıcıda ve telefonda (Expo Go) aynı görünür. Telefonda sekmeler altta, geniş ekranda solda durur. Her ekranın sağ üstünde **Çıkış**, alt sayfalarda sol üstte **Geri** düğmesi vardır.
+Uygulama tarayıcıda ve telefonda (Expo Go) aynı görünür. Telefonda sekmeler altta, geniş ekranda solda durur. **Çıkış** telefonda sağ üstte, geniş ekranda sol menünün altındadır. Alt sayfalarda sol üstte **Geri** düğmesi vardır.
+
+Bütün ekranlarda sarı gündüz vardiyasını, koyu yeşil gece vardiyasını, turuncu ise eksik kişiyi gösterir. Hepsinin yanında yazısı da bulunur.
 
 ## Giriş
 
@@ -16,8 +18,9 @@ Oturum kapatılana kadar açık kalır. Uygulamayı kapatıp açınca yeniden gi
 
 ### Vardiyalarım
 
-- Seçili haftanın yedi günü listelenir. Vardiyası olmayan gün **Boş** yazar.
-- Üstteki kartta haftalık vardiya sayısı, toplam saat ve planın sürümü görünür.
+- Üstteki resimli kartta sıradaki vardiyan yazar. Gündüz vardiyasında gündüz, gece vardiyasında gece resmi çıkar.
+- Altında haftalık toplam saat, vardiya ve gece sayısı, onun altında haftanın yedi günü bulunur. Vardiyası olmayan gün **Boş** yazar.
+- En altta o haftaki vardiyaların saat ve görevleriyle listelenir. Planın sürümü listenin başındadır.
 - Oklarla önceki ve sonraki haftaya geçilir. **Bu haftaya dön** düğmesi bugüne getirir.
 - Yönetici planı değiştirip yeniden yayımladıysa **Planında değişiklik var** uyarısı çıkar. Eklenen ve kaldırılan vardiyalar ayrı ayrı yazar.
 - Gece vardiyası "20.00 – ertesi gün 08.00" diye gösterilir.
@@ -73,7 +76,7 @@ Bildirim yöneticiye düşer. Yönetici doğrulayınca o vardiyadan çıkarılı
 
 ### Haftalık plan
 
-Üstte hafta seçimi ve **Taslak / Yayımlanan** düğmesi vardır. Her günün altında o gün başlayan vardiyalar, her vardiyada da görev başına "atanan/gereken" kişi sayısı ve eksik yazar. Eksik olan vardiya turuncu çerçeveli ve "eksik" etiketlidir.
+Üstte hafta seçimi ve **Taslak / Yayımlanan** düğmesi vardır. Yeşil kartta planın yüzde kaçının dolu olduğu, eksik kişi, atanan kişi ve vardiya sayısı yazar. Altındaki panoda haftanın yedi günü yan yana durur, her günde kaç kişinin eksik olduğu görünür. Bir güne dokununca o gün başlayan vardiyalar altta açılır. Her vardiyada görev başına "atanan/gereken" kişi sayısı ve atanan kişiler yazar.
 
 **Taslak hazırlama**
 
@@ -85,9 +88,9 @@ Bildirim yöneticiye düşer. Yönetici doğrulayınca o vardiyadan çıkarılı
 
 **Kişi atama**
 
-1. Eksik olan görevde **Kişi ata**'ya bas.
+1. Panodan eksiği olan günü seç, görevdeki turuncu çerçeveli **Kişi ata**'ya bas.
 2. **Uygun adaylar** listesinde dönem hedefine en uzak olan üsttedir. Her adayın planlanan saati, hedefi, kalan saati ve gece vardiyası sayısı yazar.
-3. Adayın altındaki **Ata**'ya bas. Plana dönülür, eksik azalır.
+3. Adayın yanındaki **Ata**'ya bas. Plana dönülür, eksik azalır.
 4. **Atanamayanlar** listesindeki kişiler seçilemez. Her birinin nedeni yazar: müsait değil, görevine yetkin değil, izinli, başka vardiyada, haftalık saat sınırı aşılıyor.
 5. Atanmış birini çıkarmak için adının yanındaki **×** düğmesine bas.
 
@@ -101,7 +104,7 @@ Taslak hazırlanırken başka bir değişiklikle (onaylanan izin gibi) yeni sür
 
 **Yayımlanmış plana yedek atama**
 
-1. **Yayımlanan**'a geç. Eksik olan görevde **Yedek ata**'ya bas.
+1. **Yayımlanan**'a geç. Panodan eksiği olan günü seç, görevdeki **Yedek ata**'ya bas.
 2. Aday listesinden birini **Yedek olarak ata** ile seç.
 3. Eksik kapanır, plan yeni sürüme geçer, atanan kişiye bildirim gider.
 
