@@ -14,7 +14,7 @@ Kocaeli Üniversitesi Yazılım Mühendisliği, Yazılım Tasarım Örüntüleri
 | API sözleşmesi | [docs/api.md](docs/api.md) |
 | Kullanım kılavuzu | [docs/kullanim-kilavuzu.md](docs/kullanim-kilavuzu.md) |
 | Use-case diyagramı | [docs/use-case.md](docs/use-case.md) |
-| Ajan ve katkı kuralları | [AGENTS.md](AGENTS.md) |
+| Katkı kuralları | [AGENTS.md](AGENTS.md) |
 
 ## Teknoloji
 
@@ -89,4 +89,4 @@ Kod denetimi için `client` klasöründe `npm run typecheck` yaz.
 
 ## Ekip
 
-Abdülkadir İvenç, Cenk Aktaş, Baki
+Abdülkadir İvenç, Cenk Aktaş, Bekir Baki Dereli
