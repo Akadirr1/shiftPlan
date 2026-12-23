@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 import { api, errorMessage, isApiError, type Duty, type PlanShift, type ShiftBody, type ShiftType } from '@/api';
 import { QueryView } from '@/components/QueryView';
-import { SHIFT_STYLES } from '@/components/ShiftSummary';
+import { SHIFT_ICON } from '@/components/ShiftSummary';
 import { Text } from '@/components/Text';
 import { Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle, Segmented, TextField } from '@/components/ui';
 import {
@@ -22,6 +22,7 @@ import {
   toTimeInput,
 } from '@/lib/dates';
 import { findShift, planKeys, useDraft } from '@/lib/planQueries';
+import { COLORS } from '@/lib/theme';
 
 const PRESETS: Record<ShiftType, { start: string; end: string }> = {
   Day: { start: '08:00', end: '20:00' },
@@ -171,9 +172,8 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
           error={errors.date ?? serverFields.start}
         />
         <View className="gap-1.5">
-          <Text className="font-semibold text-sm text-ink-700">Vardiya türü</Text>
+          <Text className="font-semibold text-sm text-ink">Vardiya türü</Text>
           <Segmented
-            inset
             value={shiftType}
             onChange={changeType}
             options={[
@@ -191,16 +191,16 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
           </View>
         </View>
         {preview ? (
-          <View className={`flex-row items-center gap-3 rounded-xl px-4 py-3 ${SHIFT_STYLES[shiftType].box}`}>
-            <Ionicons name={SHIFT_STYLES[shiftType].icon} size={22} color={SHIFT_STYLES[shiftType].iconColor} />
-            <Text className={`flex-1 font-display text-xl ${SHIFT_STYLES[shiftType].text}`}>{preview}</Text>
+          <View className="flex-row items-center gap-3 rounded-control bg-page px-4 py-3">
+            <Ionicons name={SHIFT_ICON[shiftType]} size={18} color={COLORS.muted} />
+            <Text className="flex-1 font-semibold text-base text-ink">{preview}</Text>
           </View>
         ) : null}
       </Card>
 
       <Card className="gap-4 p-5">
-        <SectionTitle icon="people">Gereken kişi sayısı</SectionTitle>
-        <Text className="-mt-2 text-sm text-ink-500">Gerekmeyen görevi 0 bırak.</Text>
+        <SectionTitle>Gereken kişi sayısı</SectionTitle>
+        <Text className="-mt-2 text-sm text-muted">Gerekmeyen görevi 0 bırak.</Text>
         <View className="flex-row flex-wrap gap-3">
           {duties.map((duty) => (
             <View key={duty.code} className="min-w-[140px] flex-1">
@@ -218,14 +218,13 @@ function ShiftForm({ weekStart, shift, duties }: { weekStart: string; shift?: Pl
           ))}
         </View>
         {errors.requirements || serverFields.requirements ? (
-          <Text className="font-medium text-sm text-red-700">{errors.requirements ?? serverFields.requirements}</Text>
+          <Text className="text-sm text-err">{errors.requirements ?? serverFields.requirements}</Text>
         ) : null}
       </Card>
 
       {save.isError ? <Notice tone="danger" title="Kaydedilemedi">{errorMessage(save.error)}</Notice> : null}
       <Button
         label={shift ? 'Değişiklikleri kaydet' : 'Vardiyayı ekle'}
-        icon={shift ? 'checkmark' : 'add'}
         loading={save.isPending}
         onPress={() => {
           const body = buildBody();

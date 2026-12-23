@@ -5,73 +5,41 @@ module.exports = {
   // Uygulama yalnızca açık temayı kullanır; 'class' seçimi web'deki renk şeması hatasını önler.
   darkMode: 'class',
   theme: {
-    // Barlow'un her kalınlığı ayrı dosyadır. font-bold gibi sınıflar kalınlık değil yazı tipi seçer,
+    // Yazı tipinin her kalınlığı ayrı dosyadır. font-semibold gibi sınıflar kalınlık değil yazı tipi seçer,
     // aksi halde tarayıcı kalın dosyayı bir kez daha kalınlaştırır.
     fontWeight: {},
     extend: {
+      // Başlıklar Outfit, metinler Manrope.
       fontFamily: {
-        normal: ['Barlow_400Regular'],
-        medium: ['Barlow_500Medium'],
-        semibold: ['Barlow_600SemiBold'],
-        bold: ['Barlow_700Bold'],
-        display: ['BarlowCondensed_700Bold'],
+        normal: ['Manrope_400Regular'],
+        semibold: ['Manrope_600SemiBold'],
+        display: ['Outfit_600SemiBold'],
       },
-      // Telefonda okunabilirlik için yazılar Tailwind varsayılanından bir kademe büyük.
       fontSize: {
-        xs: ['13px', '18px'],
-        sm: ['15px', '21px'],
-        base: ['17px', '24px'],
-        lg: ['19px', '26px'],
-        xl: ['22px', '28px'],
-        '2xl': ['28px', '32px'],
-        '3xl': ['36px', '38px'],
-        '4xl': ['46px', '46px'],
+        xs: ['12px', '16px'],
+        sm: ['14px', '20px'],
+        base: ['15px', '22px'],
+        lg: ['17px', '24px'],
+        xl: ['20px', '26px'],
+        '2xl': ['24px', '30px'],
       },
-      // src/lib/theme.ts içindeki COLORS ile aynı değerler. Lacivert ve krem paletinden kaçınıldı (AGENTS.md, Üslup).
+      borderRadius: {
+        control: '12px',
+        card: '18px',
+      },
+      // src/lib/theme.ts içindeki COLORS ile aynı değerler.
       colors: {
-        page: '#edf4f0',
-        brand: {
-          50: '#e8f7ef',
-          100: '#cbeedc',
-          200: '#98dcba',
-          300: '#5fc494',
-          500: '#1c9a65',
-          600: '#13784e',
-          700: '#0f6341',
-          800: '#0d4b33',
-          900: '#0a3625',
-          950: '#06251a',
-        },
-        // Gündüz vardiyası ve bekleyen işler.
-        sun: {
-          100: '#fff0b8',
-          200: '#ffe28a',
-          400: '#ffc935',
-          500: '#f5ad12',
-          700: '#835300',
-          900: '#442b00',
-        },
-        // Eksik kişi ve dikkat isteyen durumlar.
-        flame: {
-          50: '#fff0e8',
-          100: '#ffd9c6',
-          500: '#f0642a',
-          600: '#d44c12',
-          700: '#a8390a',
-          900: '#662206',
-        },
-        ink: {
-          900: '#10201a',
-          800: '#1f3129',
-          700: '#384a42',
-          // Açıklama metinleri için; telefonda güneşte okunabilsin diye koyu tutuldu.
-          500: '#52635b',
-          400: '#8d9d95',
-          300: '#c3cfc9',
-          200: '#dbe5e0',
-          100: '#ebf1ee',
-          50: '#f5f9f7',
-        },
+        page: '#f4f4f6',
+        surface: '#ffffff',
+        sidebar: { DEFAULT: '#25252b', text: '#a9a9b3' },
+        ink: { DEFAULT: '#25252b', hover: '#3a3a42' },
+        muted: '#62626d',
+        line: { DEFAULT: '#dadadf', strong: '#8c8c96' },
+        hover: '#ededf0',
+        ok: { DEFAULT: '#2e7449', bg: '#ddefe3' },
+        warn: { DEFAULT: '#9c4a06', bg: '#fce6cc' },
+        err: { DEFAULT: '#b3362e', bg: '#f7dad6' },
+        neutral: { DEFAULT: '#4a4a54', bg: '#e9e9ec' },
       },
     },
   },

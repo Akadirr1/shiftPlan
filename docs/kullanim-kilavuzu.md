@@ -4,7 +4,7 @@ Bu kılavuz, uygulamayı ilk kez açan bir görevlinin ve yöneticinin hangi ekr
 
 Uygulama tarayıcıda ve telefonda (Expo Go) aynı görünür. Telefonda sekmeler altta, geniş ekranda solda durur. **Çıkış** telefonda sağ üstte, geniş ekranda sol menünün altındadır. Alt sayfalarda sol üstte **Geri** düğmesi vardır.
 
-Bütün ekranlarda sarı gündüz vardiyasını, koyu yeşil gece vardiyasını, turuncu ise eksik kişiyi gösterir. Hepsinin yanında yazısı da bulunur.
+Renklerin anlamı: eksik ve bekleyen iş turuncu, tamamlanan iş yeşil, hata ve ret kırmızıdır. Aynı bilgi her zaman yazıyla da verilir. Güneş simgesi gündüz, ay simgesi gece vardiyasıdır.
 
 ## Giriş
 
@@ -18,9 +18,8 @@ Oturum kapatılana kadar açık kalır. Uygulamayı kapatıp açınca yeniden gi
 
 ### Vardiyalarım
 
-- Üstteki resimli kartta sıradaki vardiyan yazar. Gündüz vardiyasında gündüz, gece vardiyasında gece resmi çıkar.
-- Altında haftalık toplam saat, vardiya ve gece sayısı, onun altında haftanın yedi günü bulunur. Vardiyası olmayan gün **Boş** yazar.
-- En altta o haftaki vardiyaların saat ve görevleriyle listelenir. Planın sürümü listenin başındadır.
+- **Sıradaki vardiyan** kutusunda bir sonraki vardiyanın günü ve saati yazar. Yanındaki kutularda haftalık toplam saat, vardiya ve gece sayısı bulunur.
+- Altında o haftaki vardiyaların günü, saati, görevi ve süresiyle listelenir. Planın sürümü listenin altındadır.
 - Oklarla önceki ve sonraki haftaya geçilir. **Bu haftaya dön** düğmesi bugüne getirir.
 - Yönetici planı değiştirip yeniden yayımladıysa **Planında değişiklik var** uyarısı çıkar. Eklenen ve kaldırılan vardiyalar ayrı ayrı yazar.
 - Gece vardiyası "20.00 – ertesi gün 08.00" diye gösterilir.
@@ -76,7 +75,7 @@ Bildirim yöneticiye düşer. Yönetici doğrulayınca o vardiyadan çıkarılı
 
 ### Haftalık plan
 
-Üstte hafta seçimi ve **Taslak / Yayımlanan** düğmesi vardır. Yeşil kartta planın yüzde kaçının dolu olduğu, eksik kişi, atanan kişi ve vardiya sayısı yazar. Altındaki panoda haftanın yedi günü yan yana durur, her günde kaç kişinin eksik olduğu görünür. Bir güne dokununca o gün başlayan vardiyalar altta açılır. Her vardiyada görev başına "atanan/gereken" kişi sayısı ve atanan kişiler yazar.
+Üstte hafta seçimi ve **Taslak / Yayımlanan** düğmesi vardır. Altındaki üç kutuda eksik kişi, atanan kişi ve vardiya sayısı yazar. Onun altında haftanın yedi günü yan yanadır ve her günün altında kaç kişinin eksik olduğu yazar. Bir güne dokununca o gün başlayan vardiyalar altta açılır. Her vardiyada görev başına "atanan/gereken" kişi sayısı ve atanan kişiler yazar.
 
 **Taslak hazırlama**
 
@@ -88,7 +87,7 @@ Bildirim yöneticiye düşer. Yönetici doğrulayınca o vardiyadan çıkarılı
 
 **Kişi atama**
 
-1. Panodan eksiği olan günü seç, görevdeki turuncu çerçeveli **Kişi ata**'ya bas.
+1. Eksiği olan günü seç, görevdeki **Kişi ata** düğmesine bas.
 2. **Uygun adaylar** listesinde dönem hedefine en uzak olan üsttedir. Her adayın planlanan saati, hedefi, kalan saati ve gece vardiyası sayısı yazar.
 3. Adayın yanındaki **Ata**'ya bas. Plana dönülür, eksik azalır.
 4. **Atanamayanlar** listesindeki kişiler seçilemez. Her birinin nedeni yazar: müsait değil, görevine yetkin değil, izinli, başka vardiyada, haftalık saat sınırı aşılıyor.
@@ -104,7 +103,7 @@ Taslak hazırlanırken başka bir değişiklikle (onaylanan izin gibi) yeni sür
 
 **Yayımlanmış plana yedek atama**
 
-1. **Yayımlanan**'a geç. Panodan eksiği olan günü seç, görevdeki **Yedek ata**'ya bas.
+1. **Yayımlanan**'a geç. Eksiği olan günü seç, görevdeki **Yedek ata**'ya bas.
 2. Aday listesinden birini **Yedek olarak ata** ile seç.
 3. Eksik kapanır, plan yeni sürüme geçer, atanan kişiye bildirim gider.
 
@@ -129,7 +128,7 @@ Sorun varsa (görevli artık o vardiyada değil, saat sınırı aşılıyor gibi
 
 ### Çalışanlar
 
-- Liste, görevlilerin kodunu, rolünü, yapabildiği görevleri ve döngü başlangıcını gösterir. Pasif çalışan gri görünür.
+- Liste, görevlilerin kodunu, rolünü, yapabildiği görevleri ve döngü başlangıcını gösterir. Pasif çalışanın yanında **Pasif** yazar.
 - **Yeni çalışan:** kod, ad soyad, ilk parola (en az 8 karakter), rol, görevler ve döngü başlangıcı. Aynı kod ikinci kez kaydedilemez.
 - Bir çalışana dokununca düzenleme açılır: ad, aktif/pasif, görevler ve döngü başlangıcı. Altta o haftanın müsaitliği ve onaylı izinleri görünür. Müsaitlik girilmemişse uyarı çıkar.
 
@@ -152,7 +151,7 @@ Sorun varsa (görevli artık o vardiyada değil, saat sınırı aşılıyor gibi
 | Gerekçe yazmadan karar verilemez | Gerekçe alanı boş | Görevlinin göreceği kısa bir gerekçe yaz |
 | Planda eksik var | Yayımlanacak planda boş yer var | Kişi ata veya eksiklerle yayımla |
 | Taslak eski sürüme dayanıyor | Taslak hazırlanırken plan değişti | Taslağı güncel plandan yeniden oluştur |
-| Atanamaz (aday listesinde) | Kurallardan biri engelliyor | Nedeni oku, başka aday seç |
+| Atanamayanlar (aday listesinde) | Kurallardan biri engelliyor | Nedeni oku, başka aday seç |
 
 ## Örnek senaryo (sunum için)
 

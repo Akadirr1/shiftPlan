@@ -7,7 +7,7 @@ import { api, errorMessage, isApiError, type Candidate, type PlanShift } from '@
 import { QueryView } from '@/components/QueryView';
 import { ShiftSummary } from '@/components/ShiftSummary';
 import { Text } from '@/components/Text';
-import { Avatar, Badge, Button, Card, EmptyState, LoadingState, Notice, Panel, Screen, SectionTitle } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, LoadingState, Notice, Panel, Screen, SectionTitle } from '@/components/ui';
 import { formatHours } from '@/lib/labels';
 import { findShift, planKeys, useDraft, usePublished } from '@/lib/planQueries';
 
@@ -27,7 +27,7 @@ export default function AssignScreen() {
 
   if (plan.isPending) {
     return (
-      <Screen>
+      <Screen wide>
         <LoadingState />
       </Screen>
     );
@@ -36,22 +36,18 @@ export default function AssignScreen() {
   const shift = findShift(plan.data, shiftId);
   if (!shift) {
     return (
-      <Screen>
+      <Screen wide>
         <EmptyState title="Vardiya bulunamadı" description="Plan değişmiş olabilir. Plana dönüp yenile." />
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: mode === 'backup' ? 'Yedek ata' : 'Kişi ata' }} />
       <CandidatePicker weekStart={weekStart} shift={shift} duty={duty} mode={mode} />
     </Screen>
   );
-}
-
-function hoursPercent(candidate: Candidate): number {
-  return candidate.targetHours > 0 ? Math.min((candidate.plannedHours / candidate.targetHours) * 100, 100) : 0;
 }
 
 function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; shift: PlanShift; duty: string; mode: AssignMode }) {
@@ -110,14 +106,14 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
         <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={duty} />
         {requirement ? (
           <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="text-sm text-ink-700">
+            <Text className="text-sm text-muted">
               {requirement.assigned}/{requirement.required} kişi atanmış
             </Text>
             {requirement.open > 0 ? <Badge label={`${requirement.open} kişi eksik`} tone="warning" /> : <Badge label="Dolu" tone="success" />}
           </View>
         ) : null}
         {mode === 'backup' ? (
-          <Text className="text-sm text-ink-500">
+          <Text className="text-sm text-muted">
             Yayımlanmış plana yedek atanır. Plan yeni sürüme geçer, atanan kişiye bildirim gider.
           </Text>
         ) : null}
@@ -128,7 +124,7 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
           {feedback.lines.length > 0 ? (
             <View className="gap-1">
               {feedback.lines.map((line) => (
-                <Text key={line} className="text-sm text-ink-900">
+                <Text key={line} className="text-sm text-ink">
                   • {line}
                 </Text>
               ))}
@@ -141,7 +137,7 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
         {(data) => (
           <View className="gap-5">
             <SectionTitle>Uygun adaylar ({data.candidates.length})</SectionTitle>
-            <Text className="-mt-3 text-sm text-ink-500">Dönem hedefine en uzak olan üstte.</Text>
+            <Text className="-mt-3 text-sm text-muted">Dönem hedefine en uzak olan üstte.</Text>
             {data.candidates.length === 0 ? (
               <Notice tone="warning" title="Uygun aday yok">
                 Aşağıda her çalışanın neden atanamadığı yazıyor.
@@ -149,25 +145,20 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
             ) : (
               <Panel>
                 {data.candidates.map((candidate) => (
-                  <View key={candidate.employeeId} className="flex-row flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
-                    <Avatar fullName={candidate.fullName} code={candidate.employeeCode} />
-                    <View className="min-w-[200px] flex-1 gap-1.5">
-                      <Text className="font-bold text-base text-ink-900">
-                        {candidate.fullName} <Text className="text-ink-500">{candidate.employeeCode}</Text>
+                  <View key={candidate.employeeId} className="flex-row flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5">
+                    <View className="min-w-[200px] flex-1 gap-0.5">
+                      <Text className="font-semibold text-base text-ink">
+                        {candidate.fullName} <Text className="text-muted">{candidate.employeeCode}</Text>
                       </Text>
-                      <View className="h-2 overflow-hidden rounded-full bg-ink-100">
-                        <View className="h-full rounded-full bg-brand-500" style={{ width: `${hoursPercent(candidate)}%` }} />
-                      </View>
-                      <Text className="text-sm text-ink-700">
+                      <Text className="text-sm text-muted">
                         Dönemde {formatHours(candidate.plannedHours)} / hedef {formatHours(candidate.targetHours)}
                       </Text>
-                      <Text className="text-sm text-ink-500">
+                      <Text className="text-sm text-muted">
                         Kalan {formatHours(candidate.remainingHours)} · {candidate.nightShifts} gece vardiyası
                       </Text>
                     </View>
                     <Button
                       label={mode === 'backup' ? 'Yedek olarak ata' : 'Ata'}
-                      icon="person-add"
                       compact
                       disabled={assign.isPending || (requirement?.open ?? 0) === 0}
                       loading={assign.isPending && assign.variables?.employeeId === candidate.employeeId}
@@ -189,22 +180,16 @@ function CandidatePicker({ weekStart, shift, duty, mode }: { weekStart: string; 
                     <View
                       key={person.employeeId}
                       accessibilityLabel={`${person.fullName} atanamaz: ${person.reasons.map((reason) => reason.message).join(', ')}`}
-                      className="flex-row gap-3 px-4 py-3"
+                      className="gap-1 px-5 py-3.5"
                     >
-                      <Avatar fullName={person.fullName} code={person.employeeCode} />
-                      <View className="flex-1 gap-1">
-                        <View className="flex-row flex-wrap items-center justify-between gap-2">
-                          <Text className="font-semibold text-base text-ink-700">
-                            {person.fullName} <Text className="text-ink-500">{person.employeeCode}</Text>
-                          </Text>
-                          <Badge label="Atanamaz" tone="danger" icon="ban" />
-                        </View>
-                        {person.reasons.map((reason) => (
-                          <Text key={reason.code + reason.message} className="text-sm text-ink-700">
-                            • {reason.message}
-                          </Text>
-                        ))}
-                      </View>
+                      <Text className="font-semibold text-base text-ink">
+                        {person.fullName} <Text className="text-muted">{person.employeeCode}</Text>
+                      </Text>
+                      {person.reasons.map((reason) => (
+                        <Text key={reason.code + reason.message} className="text-sm text-muted">
+                          • {reason.message}
+                        </Text>
+                      ))}
                     </View>
                   ))}
                 </Panel>

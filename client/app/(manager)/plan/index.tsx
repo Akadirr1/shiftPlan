@@ -10,7 +10,7 @@ import { PlanDayList } from '@/components/plan/PlanDayList';
 import { PlanSummary } from '@/components/plan/PlanSummary';
 import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
-import { Button, Card, EmptyState, IconTile, Notice, Screen, Segmented } from '@/components/ui';
+import { Button, Card, EmptyState, Notice, Screen, Segmented } from '@/components/ui';
 import { currentWeekStart, dateKeyOf, formatLongDay, formatRange, formatTimestamp } from '@/lib/dates';
 import { planHref, planKeys, useDraft, usePublished } from '@/lib/planQueries';
 import { useWide } from '@/lib/useWide';
@@ -55,20 +55,16 @@ export default function PlanScreen() {
       refreshing={draft.isRefetching || published.isRefetching}
       onRefresh={() => void queryClient.invalidateQueries({ queryKey: planKeys.week(weekStart) })}
     >
-      <View className={wide ? 'flex-row items-stretch gap-5' : 'gap-4'}>
-        <View className={wide ? 'flex-1' : ''}>
-          <WeekSwitcher weekStart={weekStart} onChange={changeWeek} />
-        </View>
-        <View className={wide ? 'w-[340px] justify-center' : ''}>
-          <Segmented
-            value={view}
-            onChange={setChosenView}
-            options={[
-              { value: 'draft', label: 'Taslak' },
-              { value: 'published', label: 'Yayımlanan' },
-            ]}
-          />
-        </View>
+      <View className={wide ? 'flex-row items-center justify-between gap-6' : 'gap-4'}>
+        <WeekSwitcher weekStart={weekStart} onChange={changeWeek} />
+        <Segmented
+          value={view}
+          onChange={setChosenView}
+          options={[
+            { value: 'draft', label: 'Taslak' },
+            { value: 'published', label: 'Yayımlanan' },
+          ]}
+        />
       </View>
 
       {view === 'draft' ? (
@@ -86,10 +82,9 @@ export default function PlanScreen() {
               />
             ) : (
               <Card className="gap-3 p-6">
-                <View className="items-center gap-2 pb-2">
-                  <IconTile icon="create-outline" />
-                  <Text className="text-center font-display text-2xl text-ink-900">Bu hafta için taslak yok</Text>
-                  <Text className="max-w-lg text-center text-sm text-ink-500">
+                <View className="gap-1 pb-2">
+                  <Text className="font-display text-lg text-ink">Bu hafta için taslak yok</Text>
+                  <Text className="text-sm text-muted">
                     Yayımlanmış plan varsa taslak ondan kopyalanır. Yoksa önceki haftanın vardiyaları atamasız kopyalanır.
                   </Text>
                 </View>
@@ -98,7 +93,6 @@ export default function PlanScreen() {
                 ) : null}
                 <Button
                   label="Döngüye göre önerili taslak oluştur"
-                  icon="repeat"
                   loading={createDraft.isPending && createDraft.variables === true}
                   disabled={createDraft.isPending}
                   onPress={() => createDraft.mutate(true)}
@@ -110,7 +104,7 @@ export default function PlanScreen() {
                   disabled={createDraft.isPending}
                   onPress={() => createDraft.mutate(false)}
                 />
-                <Text className="text-center text-sm text-ink-500">
+                <Text className="text-sm text-muted">
                   Öneri, iki gün çalışma iki gün tatil döngüsüne göre yapılır. Müsaitliği veya döngü başlangıcı olmayan çalışan önerilmez.
                 </Text>
               </Card>
@@ -212,27 +206,25 @@ function DraftView({
       {plan.isStale ? (
         <Notice tone="warning" title="Taslak eski sürüme dayanıyor">
           <View className="gap-2">
-            <Text className="text-sm text-flame-900">
+            <Text className="text-sm text-ink">
               Bu taslak hazırlanırken yeni bir sürüm yayımlandı (ör. onaylanan bir izin). Bu haliyle yayımlanamaz. Yeniden
               oluşturunca taslak güncel plandan kopyalanır, taslaktaki değişikliklerin silinir.
             </Text>
-            <Button label="Taslağı güncel plandan yeniden oluştur" icon="refresh" compact loading={recreating} onPress={onRecreate} />
+            <Button label="Taslağı güncel plandan yeniden oluştur" compact loading={recreating} onPress={onRecreate} />
           </View>
         </Notice>
       ) : null}
       <PlanSummary plan={plan}>
         <View className="gap-3">
-          <Text className="text-sm text-brand-100">{describeReadiness(plan)}</Text>
+          <Text className="text-sm text-muted">{describeReadiness(plan)}</Text>
           <View className="flex-row flex-wrap gap-3">
             <Button
               label="Planı yayımla"
-              icon="paper-plane"
-              variant="sun"
               loading={publish.isPending}
               disabled={plan.isStale || plan.shifts.length === 0}
               onPress={startPublish}
             />
-            <Button label="Vardiya ekle" icon="add" variant="glass" onPress={() => router.push(planHref('shift', { weekStart }))} />
+            <Button label="Vardiya ekle" variant="secondary" onPress={() => router.push(planHref('shift', { weekStart }))} />
           </View>
         </View>
       </PlanSummary>
@@ -305,9 +297,9 @@ function PublishedView({ plan, notice }: { plan: WeekPlan; notice: { version: nu
       {notice && notice.version === plan.version ? <Notice tone="success" title="Plan yayımlandı">{notice.text}</Notice> : null}
       <PlanSummary plan={plan}>
         {plan.totalOpen > 0 ? (
-          <View className="gap-1 rounded-2xl bg-white/10 p-4">
-            <Text className="font-bold text-base text-sun-200">Yayımlanmış planda eksik var</Text>
-            <Text className="text-sm text-brand-100">
+          <View>
+            <Text className="font-semibold text-base text-ink">Yayımlanmış planda eksik var</Text>
+            <Text className="text-sm text-muted">
               Eksiği olan günü seç, boş yerdeki &quot;Yedek ata&quot; düğmesine dokun. Atanan yedek planı yeni sürüme geçirir.
             </Text>
           </View>

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 
 import { api } from '@/api';
 import { RoleGate } from '@/auth/RoleGate';
@@ -8,7 +9,9 @@ import { renderTabBar, tabIcon, useTabScreenOptions } from '@/components/navigat
 export default function ManagerLayout() {
   return (
     <RoleGate role="Manager">
-      <ManagerTabs />
+      <View className="flex-1 bg-sidebar">
+        <ManagerTabs />
+      </View>
     </RoleGate>
   );
 }

@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 
 import { RoleGate } from '@/auth/RoleGate';
 import { renderTabBar, tabIcon, useTabScreenOptions } from '@/components/navigation';
@@ -7,7 +8,9 @@ import { useUnreadCount } from '@/lib/useNotifications';
 export default function EmployeeLayout() {
   return (
     <RoleGate role="Employee">
-      <EmployeeTabs />
+      <View className="flex-1 bg-sidebar">
+        <EmployeeTabs />
+      </View>
     </RoleGate>
   );
 }

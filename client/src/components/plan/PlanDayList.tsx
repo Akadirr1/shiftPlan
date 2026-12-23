@@ -30,27 +30,19 @@ export function PlanDayList({
   // Hafta değişince önceki haftanın günü listede bulunmaz, seçim başa döner.
   const selected = days.find(({ day }) => day === chosenDay) ?? days.find(({ day }) => day === initialDay(days)) ?? days[0];
   const { open } = countStaff(selected.shifts);
+  const isEmpty = selected.shifts.length === 0;
+  const staffBadge = open > 0 ? <Badge label={`${open} kişi eksik`} tone="warning" /> : <Badge label="Eksik yok" tone="success" />;
 
   return (
     <View className="gap-5">
-      <WeekBoard days={days} selectedDay={selected.day} onSelect={setChosenDay} wide={wide} />
-      <SectionTitle
-        right={
-          selected.shifts.length === 0 ? undefined : open > 0 ? (
-            <Badge label={`${open} kişi eksik`} tone="warning" icon="alert-circle" />
-          ) : (
-            <Badge label="Eksik yok" tone="success" icon="checkmark-circle" />
-          )
-        }
-      >
-        {formatLongDay(selected.day)}
-      </SectionTitle>
-      {selected.shifts.length === 0 ? (
-        <EmptyState title="Bu gün vardiya yok" description="Yukarıdaki panodan başka bir gün seçebilirsin." />
+      <WeekBoard days={days} selectedDay={selected.day} onSelect={setChosenDay} />
+      <SectionTitle right={isEmpty ? undefined : staffBadge}>{formatLongDay(selected.day)}</SectionTitle>
+      {isEmpty ? (
+        <EmptyState title="Bu gün vardiya yok" description="Yukarıdan başka bir gün seçebilirsin." />
       ) : (
-        <View className={wide ? 'flex-row flex-wrap items-start gap-5' : 'gap-4'}>
+        <View className={wide ? '-mx-2 flex-row flex-wrap items-start gap-y-4' : 'gap-4'}>
           {selected.shifts.map((shift) => (
-            <View key={shift.id} className={wide ? 'max-w-[49.2%] grow basis-[47%]' : ''}>
+            <View key={shift.id} className={wide ? 'w-1/2 px-2' : ''}>
               <PlanShiftCard shift={shift} actions={actionsFor?.(shift)} />
             </View>
           ))}

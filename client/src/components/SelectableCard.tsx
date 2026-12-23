@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { CARD_SHADOW, COLORS } from '@/lib/theme';
+import { COLORS } from '@/lib/theme';
 
 // Listeden tek seçim yapılan kart. Seçim renkle birlikte işaretle de gösterilir.
 export function SelectableCard({
@@ -22,11 +22,10 @@ export function SelectableCard({
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={CARD_SHADOW}
-      className={`flex-row items-center gap-3 rounded-2xl border-2 p-3 ${selected ? 'border-brand-600 bg-brand-50' : 'border-white bg-white hover:border-brand-200 active:bg-brand-50'}`}
+      className={`flex-row items-center gap-3 rounded-card border px-4 py-3 ${selected ? 'border-line-strong bg-hover' : 'border-line bg-surface hover:bg-hover active:bg-hover'}`}
     >
       <View className="flex-1">{children}</View>
-      <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={selected ? COLORS.brand600 : COLORS.ink400} />
+      <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={COLORS.ink} />
     </Pressable>
   );
 }

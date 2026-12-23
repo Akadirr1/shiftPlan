@@ -7,15 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthProvider';
 import { COLORS } from '@/lib/theme';
 import { useWide } from '@/lib/useWide';
-import { GradientFill } from './art/GradientFill';
 import { LogoLockup } from './art/Logo';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Text } from './Text';
-import { Avatar, type IconName } from './ui';
+import type { IconName } from './ui';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-function SignOutButton() {
+const MENU_ITEM = 'min-h-[44px] flex-row items-center gap-3 rounded-full px-3 hover:bg-sidebar-text/10 active:bg-sidebar-text/10';
+
+function SignOutButton({ inMenu = false }: { inMenu?: boolean }) {
   const { signOut } = useAuth();
   const [confirming, setConfirming] = useState(false);
   return (
@@ -25,10 +26,14 @@ function SignOutButton() {
         accessibilityLabel="Çıkış yap"
         onPress={() => setConfirming(true)}
         hitSlop={8}
-        className="min-h-[40px] flex-row items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 hover:bg-white/20 active:bg-white/20"
+        className={
+          inMenu
+            ? MENU_ITEM
+            : 'min-h-[36px] justify-center rounded-full border border-line-strong bg-surface px-3.5 hover:bg-hover active:bg-hover'
+        }
       >
-        <Ionicons name="log-out-outline" size={18} color={COLORS.brand200} />
-        <Text className="font-semibold text-sm text-white">Çıkış</Text>
+        {inMenu ? <Ionicons name="log-out-outline" size={20} color={COLORS.sidebarText} /> : null}
+        <Text className={`font-semibold text-sm ${inMenu ? 'text-sidebar-text' : 'text-ink'}`}>Çıkış</Text>
       </Pressable>
       <ConfirmDialog
         visible={confirming}
@@ -69,34 +74,20 @@ function AppHeader({ navigation, options, route, back }: NativeStackHeaderProps)
       accessibilityLabel="Geri"
       onPress={goBack}
       hitSlop={8}
-      className={`h-11 w-11 items-center justify-center rounded-xl ${wide ? 'bg-white hover:bg-brand-100' : 'active:bg-brand-800'}`}
+      className="-ml-3 h-11 w-11 items-center justify-center rounded-full hover:bg-hover active:bg-hover"
     >
-      <Ionicons name="chevron-back" size={24} color={wide ? COLORS.brand700 : COLORS.white} />
+      <Ionicons name="chevron-back" size={22} color={COLORS.ink} />
     </Pressable>
   ) : null;
 
-  // Geniş ekranda logo ve çıkış yan menüdedir, burada yalnızca sayfa adı kalır.
-  if (wide) {
-    return (
-      <View className="bg-page px-8 pb-4 pt-7">
-        <View className="w-full max-w-6xl flex-row items-center gap-3 self-center">
-          {backButton}
-          <Text accessibilityRole="header" className="font-display text-3xl text-ink-900">
-            {title}
-          </Text>
-        </View>
-      </View>
-    );
-  }
-
   return (
-    <View style={{ paddingTop: insets.top }} className="bg-brand-900">
-      <View className="min-h-[64px] flex-row items-center gap-1 pl-2 pr-4">
+    <View style={{ paddingTop: insets.top + (wide ? 8 : 0) }} className={`bg-page ${wide ? 'px-8 pb-2' : 'px-4'}`}>
+      <View className="min-h-[56px] flex-row items-center gap-1">
         {backButton}
-        <Text accessibilityRole="header" className={`flex-1 font-display text-2xl text-white ${showBack ? '' : 'pl-2'}`} numberOfLines={1}>
+        <Text accessibilityRole="header" className={`flex-1 font-display text-ink ${wide ? 'text-2xl' : 'text-xl'}`} numberOfLines={1}>
           {title}
         </Text>
-        <SignOutButton />
+        {wide ? null : <SignOutButton />}
       </View>
     </View>
   );
@@ -112,8 +103,8 @@ function TabBadge({ count }: { count: string | number | undefined }) {
     return null;
   }
   return (
-    <View className="min-w-[20px] items-center rounded-full bg-flame-600 px-1.5">
-      <Text className="font-bold text-xs text-white">{count}</Text>
+    <View className="min-w-[20px] items-center rounded-full bg-warn-bg px-1.5 py-0.5">
+      <Text className="font-semibold text-xs text-warn">{count}</Text>
     </View>
   );
 }
@@ -145,44 +136,38 @@ function SideMenu(props: TabBarProps) {
   const { user } = useAuth();
   const items = useTabItems(props);
   return (
-    <View className="w-64 bg-brand-900">
-      <GradientFill from={COLORS.brand800} to={COLORS.brand950} />
-      <View className="flex-1 gap-8 px-4 pb-5 pt-7">
-        <View className="px-2">
-          <LogoLockup size={38} />
-        </View>
-        <View accessibilityRole="tablist" className="flex-1 gap-1.5">
-          {items.map((item) => (
-            <Pressable
-              key={item.key}
-              accessibilityRole="tab"
-              accessibilityLabel={item.accessibilityLabel}
-              accessibilityState={{ selected: item.focused }}
-              onPress={item.onPress}
-              className={`min-h-[48px] flex-row items-center gap-3 rounded-xl px-3.5 ${item.focused ? 'bg-sun-400' : 'hover:bg-white/10 active:bg-white/10'}`}
-            >
-              {item.renderIcon(item.focused ? COLORS.ink900 : COLORS.brand200, 21)}
-              <Text className={`flex-1 text-base ${item.focused ? 'font-bold text-ink-900' : 'font-semibold text-brand-100'}`}>{item.title}</Text>
-              <TabBadge count={item.badge} />
-            </Pressable>
-          ))}
-        </View>
+    <View style={{ paddingTop: props.insets.top + 16, paddingBottom: props.insets.bottom + 12 }} className="w-[210px] gap-6 bg-sidebar px-3">
+      <LogoLockup onDark />
+      <View accessibilityRole="tablist" className="flex-1 gap-1">
+        {items.map((item) => (
+          <Pressable
+            key={item.key}
+            accessibilityRole="tab"
+            accessibilityLabel={item.accessibilityLabel}
+            accessibilityState={{ selected: item.focused }}
+            onPress={item.onPress}
+            className={item.focused ? 'min-h-[44px] flex-row items-center gap-3 rounded-full bg-surface px-3' : MENU_ITEM}
+          >
+            {item.renderIcon(item.focused ? COLORS.ink : COLORS.sidebarText, 20)}
+            <Text className={`flex-1 font-semibold text-sm ${item.focused ? 'text-ink' : 'text-sidebar-text'}`} numberOfLines={1}>
+              {item.title}
+            </Text>
+            <TabBadge count={item.badge} />
+          </Pressable>
+        ))}
+      </View>
+      <View className="gap-1">
         {user ? (
-          <View className="gap-3 rounded-2xl bg-white/10 p-3">
-            <View className="flex-row items-center gap-3">
-              <Avatar fullName={user.fullName} code={user.code} />
-              <View className="flex-1">
-                <Text className="font-bold text-base text-white" numberOfLines={1}>
-                  {user.fullName}
-                </Text>
-                <Text className="text-sm text-brand-200">
-                  {user.role === 'Manager' ? 'Yönetici' : 'Görevli'} · {user.code}
-                </Text>
-              </View>
-            </View>
-            <SignOutButton />
+          <View className="px-3 pb-1">
+            <Text className="font-semibold text-sm text-white" numberOfLines={1}>
+              {user.fullName}
+            </Text>
+            <Text className="text-xs text-sidebar-text">
+              {user.role === 'Manager' ? 'Yönetici' : 'Görevli'} · {user.code}
+            </Text>
           </View>
         ) : null}
+        <SignOutButton inMenu />
       </View>
     </View>
   );
@@ -196,8 +181,8 @@ function BottomMenu(props: TabBarProps) {
   return (
     <View
       accessibilityRole="tablist"
-      style={{ paddingBottom: props.insets.bottom + WEB_BOTTOM_SPACE, boxShadow: '0px -4px 18px rgba(6, 37, 26, 0.10)' }}
-      className="flex-row bg-white px-1 pt-1.5"
+      style={{ paddingBottom: props.insets.bottom + WEB_BOTTOM_SPACE }}
+      className="flex-row bg-sidebar px-1 pt-2"
     >
       {items.map((item) => (
         <Pressable
@@ -206,17 +191,17 @@ function BottomMenu(props: TabBarProps) {
           accessibilityLabel={item.accessibilityLabel}
           accessibilityState={{ selected: item.focused }}
           onPress={item.onPress}
-          className="min-h-[54px] flex-1 items-center justify-center gap-0.5"
+          className="min-h-[52px] flex-1 items-center justify-center gap-0.5"
         >
-          <View className={`h-8 w-14 items-center justify-center rounded-full ${item.focused ? 'bg-sun-400' : ''}`}>
-            {item.renderIcon(item.focused ? COLORS.ink900 : COLORS.ink500, 22)}
+          <View className={`h-8 w-14 items-center justify-center rounded-full ${item.focused ? 'bg-surface' : ''}`}>
+            {item.renderIcon(item.focused ? COLORS.ink : COLORS.sidebarText, 20)}
             {item.badge !== undefined ? (
-              <View className="absolute -top-1 left-8">
+              <View className="absolute -top-1.5 left-9">
                 <TabBadge count={item.badge} />
               </View>
             ) : null}
           </View>
-          <Text className={`text-xs ${item.focused ? 'font-bold text-ink-900' : 'font-medium text-ink-500'}`} numberOfLines={1}>
+          <Text className={`font-semibold text-xs ${item.focused ? 'text-white' : 'text-sidebar-text'}`} numberOfLines={1}>
             {item.shortTitle}
           </Text>
         </Pressable>
@@ -238,7 +223,10 @@ export function useTabScreenOptions() {
   return {
     headerShown: false,
     tabBarPosition: wide ? ('left' as const) : ('bottom' as const),
-    sceneStyle: { backgroundColor: COLORS.page },
+    // Menüye bakan köşeler yuvarlaktır; arkadaki menü rengi düzenlerdeki (_layout) kaptan gelir.
+    sceneStyle: wide
+      ? { backgroundColor: COLORS.page, borderTopLeftRadius: 22, borderBottomLeftRadius: 22, overflow: 'hidden' as const }
+      : { backgroundColor: COLORS.page },
   };
 }
 

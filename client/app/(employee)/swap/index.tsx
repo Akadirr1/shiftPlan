@@ -12,6 +12,7 @@ import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
 import { Button, Card, EmptyState, Notice, Screen, SectionTitle, Segmented } from '@/components/ui';
 import { currentWeekStart, dateKeyOf, formatLongDay, formatRange, formatTimestamp, rangesOverlap } from '@/lib/dates';
+import { useWide } from '@/lib/useWide';
 
 type Mode = 'swap' | 'absence';
 
@@ -20,6 +21,7 @@ function optionKey(option: SwapOption): string {
 }
 
 export default function SwapScreen() {
+  const wide = useWide();
   const queryClient = useQueryClient();
   const [weekStart, setWeekStart] = useState(currentWeekStart);
   const [mode, setMode] = useState<Mode>('swap');
@@ -116,7 +118,7 @@ export default function SwapScreen() {
         ]}
       />
 
-      <Notice tone="brand">
+      <Notice>
         {mode === 'swap'
           ? 'Kendi vardiyanı, aynı haftada başka bir çalışanın vardiyasıyla değiştirmeyi önerebilirsin. Son kararı yönetici verir.'
           : 'Gelemeyeceğin vardiyayı seç ve bildir. Sağlık raporu veya neden istenmez.'}
@@ -142,7 +144,7 @@ export default function SwapScreen() {
                 onPress={() => selectShift(shift)}
                 accessibilityLabel={`${formatLongDay(dateKeyOf(shift.start))} ${formatRange(shift.start, shift.end)}`}
               >
-                <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={shift.duty} />
+                <ShiftSummary start={shift.start} end={shift.end} shiftType={shift.shiftType} duty={shift.duty} asRow={wide} />
               </SelectableCard>
             ))}
           </View>
@@ -177,8 +179,9 @@ export default function SwapScreen() {
                         shiftType={option.shiftType}
                         duty={option.duty}
                         extra={option.employeeCode}
+                        asRow={wide}
                       />
-                      {clashes ? <Text className="mt-1 font-medium text-sm text-flame-700">Seçtiğin vardiyayla aynı saatte</Text> : null}
+                      {clashes ? <Text className="mt-1 font-semibold text-sm text-ink underline">Seçtiğin vardiyayla aynı saatte</Text> : null}
                     </SelectableCard>
                   );
                 })}
@@ -187,7 +190,7 @@ export default function SwapScreen() {
           </QueryView>
 
           <Card className="gap-3">
-            <Text className="text-base text-ink-700">
+            <Text className="text-base text-muted">
               {selectedOption
                 ? `${formatLongDay(dateKeyOf(myShift.start))} vardiyanı ${selectedOption.employeeCode} kodlu çalışanın ${formatLongDay(dateKeyOf(selectedOption.start))} vardiyasıyla değiştirmeyi öneriyorsun.`
                 : 'Takas edeceğin vardiyayı seç.'}
@@ -195,7 +198,6 @@ export default function SwapScreen() {
             {resultNotice}
             <Button
               label="Takas talebini gönder"
-              icon="swap-horizontal"
               disabled={!selectedOption}
               loading={swapMutation.isPending}
               onPress={() => selectedOption && swapMutation.mutate(selectedOption)}
@@ -210,7 +212,7 @@ export default function SwapScreen() {
           <SectionTitle>2. Bildir</SectionTitle>
           <ShiftSummary start={myShift.start} end={myShift.end} shiftType={myShift.shiftType} duty={myShift.duty} />
           {resultNotice}
-          <Button label="Bu vardiyaya gelemeyeceğimi bildir" icon="megaphone-outline" variant="danger" onPress={() => setConfirmAbsence(true)} />
+          <Button label="Bu vardiyaya gelemeyeceğimi bildir" variant="danger" onPress={() => setConfirmAbsence(true)} />
         </Card>
       ) : null}
 

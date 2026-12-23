@@ -8,7 +8,7 @@ import { EmployeeForm, type EmployeeFormValues } from '@/components/EmployeeForm
 import { QueryView } from '@/components/QueryView';
 import { Text } from '@/components/Text';
 import { WeekSwitcher } from '@/components/WeekSwitcher';
-import { Avatar, Badge, Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, LoadingState, Notice, Screen, SectionTitle } from '@/components/ui';
 import { addDays, currentWeekStart, dateKeyOf, formatFullRange, formatLongDay, formatRange } from '@/lib/dates';
 
 export default function EditEmployeeScreen() {
@@ -55,11 +55,10 @@ export default function EditEmployeeScreen() {
 
   return (
     <Screen>
-      <Card className="flex-row items-center gap-4 p-5">
-        <Avatar fullName={employee.fullName} code={employee.code} size="lg" />
-        <View className="flex-1 gap-1">
-          <Text className="font-display text-2xl text-ink-900">{employee.fullName}</Text>
-          <Text className="text-sm text-ink-500">
+      <Card className="flex-row items-start gap-4 p-5">
+        <View className="flex-1">
+          <Text className="font-display text-xl text-ink">{employee.fullName}</Text>
+          <Text className="text-sm text-muted">
             Kod {employee.code} · {employee.role === 'Manager' ? 'Yönetici' : 'Güvenlik görevlisi'}
           </Text>
         </View>
@@ -99,7 +98,7 @@ function AvailabilitySection({ employeeId }: { employeeId: number }) {
 
   return (
     <Card className="gap-4 p-5">
-      <SectionTitle icon="time">Müsaitlik ve onaylı izinler</SectionTitle>
+      <SectionTitle>Müsaitlik ve onaylı izinler</SectionTitle>
       <WeekSwitcher weekStart={weekStart} onChange={setWeekStart} />
       <QueryView query={availability}>
         {(data) => (
@@ -111,7 +110,7 @@ function AvailabilitySection({ employeeId }: { employeeId: number }) {
             ) : (
               <View className="gap-1">
                 {data.availability.map((range) => (
-                  <Text key={range.id} className="text-sm text-ink-700">
+                  <Text key={range.id} className="text-sm text-muted">
                     • {formatLongDay(dateKeyOf(range.start))}: {formatRange(range.start, range.end)}
                   </Text>
                 ))}
@@ -121,14 +120,14 @@ function AvailabilitySection({ employeeId }: { employeeId: number }) {
               <Notice tone="neutral" title="Onaylı izinler">
                 <View className="gap-1">
                   {data.approvedLeaves.map((leave) => (
-                    <Text key={`${leave.start}-${leave.end}`} className="text-sm text-ink-700">
+                    <Text key={`${leave.start}-${leave.end}`} className="text-sm text-muted">
                       • {formatFullRange(leave.start, leave.end)}
                     </Text>
                   ))}
                 </View>
               </Notice>
             ) : (
-              <Text className="text-sm text-ink-500">Bu hafta onaylı izni yok.</Text>
+              <Text className="text-sm text-muted">Bu hafta onaylı izni yok.</Text>
             )}
           </View>
         )}

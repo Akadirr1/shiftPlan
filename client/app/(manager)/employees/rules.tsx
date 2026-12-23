@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { api, errorMessage, isApiError, type PlanningRules } from '@/api';
 import { QueryView } from '@/components/QueryView';
 import { Text } from '@/components/Text';
-import { Button, Card, Notice, Screen, SectionTitle, TextField } from '@/components/ui';
+import { Badge, Button, Card, Notice, Screen, SectionTitle, TextField } from '@/components/ui';
 import { compareLocal, parseDateInput, toDateInput } from '@/lib/dates';
 import { periodTargetText } from '@/lib/rules';
 
@@ -89,8 +89,8 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
 
   return (
     <Card className="gap-5 p-5">
-      <SectionTitle icon="hourglass">Saat kuralları</SectionTitle>
-      <Text className="text-sm text-ink-500">
+      <SectionTitle>Saat kuralları</SectionTitle>
+      <Text className="text-sm text-muted">
         Hedef bir amaçtır, üst sınır ise atamayı engeller. Üst sınır 48 ise 48 saat kabul edilir, 49 engellenir.
       </Text>
       <View className="flex-row flex-wrap gap-3">
@@ -134,7 +134,7 @@ function RulesForm({ initial }: { initial: PlanningRules }) {
       </View>
       {save.isError ? <Notice tone="danger" title="Kaydedilemedi">{errorMessage(save.error)}</Notice> : null}
       {saved ? <Notice tone="success" title="Kaydedildi">{periodTargetText(saved)}</Notice> : null}
-      <Button label="Kuralları kaydet" icon="checkmark" loading={save.isPending} onPress={handleSave} />
+      <Button label="Kuralları kaydet" loading={save.isPending} onPress={handleSave} />
     </Card>
   );
 }
@@ -176,16 +176,14 @@ function DutiesSection() {
 
   return (
     <Card className="gap-5 p-5">
-      <SectionTitle icon="briefcase">Görevler</SectionTitle>
+      <SectionTitle>Görevler</SectionTitle>
       <QueryView query={duties}>
         {(list) => (
           <View className="gap-2">
             {list.map((duty) => (
-              <View key={duty.code} className="flex-row items-center gap-3 rounded-xl bg-ink-50 p-2.5">
-                <View className="h-9 min-w-[36px] items-center justify-center rounded-lg bg-brand-600 px-2">
-                  <Text className="font-bold text-base text-white">{duty.code}</Text>
-                </View>
-                <Text className="flex-1 font-medium text-base text-ink-900">{duty.name}</Text>
+              <View key={duty.code} className="flex-row items-center gap-3">
+                <Badge label={duty.code} />
+                <Text className="flex-1 text-base text-ink">{duty.name}</Text>
               </View>
             ))}
           </View>
@@ -200,7 +198,7 @@ function DutiesSection() {
         </View>
       </View>
       {formError ? <Notice tone="danger">{formError}</Notice> : null}
-      <Button label="Görev ekle" icon="add" variant="secondary" loading={create.isPending} onPress={handleAdd} />
+      <Button label="Görev ekle" variant="secondary" loading={create.isPending} onPress={handleAdd} />
     </Card>
   );
 }
